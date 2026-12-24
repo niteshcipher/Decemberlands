@@ -1331,8 +1331,18 @@ function PlayerActionsPanel({ onClose }: { onClose: () => void }) {
     <PanelShell title={target.username} icon={<User className="h-4 w-4 text-amber-300" />} onClose={onClose}>
       <div className="space-y-2 text-xs">
         <div className="mb-2 text-[11px] font-medium text-slate-300">Invite to Synchronized Dance</div>
+        <button
+          onClick={() => {
+            multiplayerClient.inviteDance(target.userId, 'holding_hands');
+            useWorldStore.getState().pushToast('Invite Sent', `Asked ${target.username} to hold hands & dance!`, 'gold');
+            onClose();
+          }}
+          className="mb-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-300/50 bg-gradient-to-r from-rose-500/35 to-amber-500/25 py-2.5 font-semibold text-rose-50 shadow-md transition hover:brightness-115"
+        >
+          <Heart className="h-3.5 w-3.5 fill-rose-300 text-rose-200" /> Hold Hands &amp; Dance
+        </button>
         <div className="grid grid-cols-2 gap-1.5">
-          {DANCE_STYLES.map((d) => (
+          {DANCE_STYLES.filter((d) => d.type !== 'holding_hands').map((d) => (
             <button
               key={d.type}
               onClick={() => {

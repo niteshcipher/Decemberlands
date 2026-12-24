@@ -25,6 +25,7 @@ import {
 import type { InteractableTarget, MovementState } from '@/shared/types';
 import { useWorldStore } from '@/store/useWorldStore';
 import { audioEngine } from '@/audio/AudioEngine';
+import { multiplayerClient } from '@/network/MultiplayerClient';
 import { CharacterAvatar } from './CharacterAvatar';
 
 export interface MobileInputState {
@@ -212,7 +213,10 @@ export function PlayerController({
     const onIce = isOnFrozenLake(p.x, p.z);
 
     if (hasInput && (state.localDance || state.seatedSeatId || state.localEmote === 'sit')) {
-      if (state.localDance) state.setLocalDance(null);
+      if (state.localDance) {
+        state.setLocalDance(null);
+        multiplayerClient.setDance(null);
+      }
       if (state.seatedSeatId) {
         // Step smoothly forward off the seat when pressing movement keys
         const activeSeat = SEAT_SPOTS.find((s) => s.id === state.seatedSeatId);

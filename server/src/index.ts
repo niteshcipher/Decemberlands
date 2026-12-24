@@ -583,7 +583,9 @@ wss.on('connection', (ws) => {
           conn.snapshot.movementState = 'dance';
 
           const [sx, sy, sz] = senderSock.snapshot.position;
-          const partnerPos: [number, number, number] = [sx + 1.15, sy, sz];
+          const spacing = invite.danceType === 'holding_hands' ? 0.98 : 1.15;
+          const senderPos: [number, number, number] = [sx, sy, sz];
+          const partnerPos: [number, number, number] = [sx + spacing, sy, sz];
           conn.snapshot.position = partnerPos;
           senderSock.snapshot.rotationY = Math.PI / 2;
           conn.snapshot.rotationY = -Math.PI / 2;
@@ -593,6 +595,8 @@ wss.on('connection', (ws) => {
             danceType: invite.danceType,
             partnerId: conn.userId,
             partnerName: conn.snapshot.username,
+            teleportPosition: senderPos,
+            rotationY: Math.PI / 2,
           });
           sendToUserInRoom(conn.roomId, conn.userId, {
             type: 'dance:start',
@@ -616,9 +620,27 @@ wss.on('connection', (ws) => {
 
     if (type === 'dance:set') {
       const danceType = msg.danceType ? (String(msg.danceType) as DanceType) : null;
+      const prevPartnerId = conn.snapshot.dancePartnerId;
       conn.snapshot.danceType = danceType;
       conn.snapshot.movementState = danceType ? 'dance' : 'idle';
-      if (!danceType) conn.snapshot.dancePartnerId = null;
+      if (!danceType) {
+        conn.snapshot.dancePartnerId = null;
+        if (prevPartnerId) {
+          const partnerSock = getRoomClients(conn.roomId).find(
+            (c) => c.userId === prevPartnerId && c.snapshot.dancePartnerId === conn.userId
+          );
+          if (partnerSock) {
+            partnerSock.snapshot.danceType = null;
+            partnerSock.snapshot.dancePartnerId = null;
+            partnerSock.snapshot.movementState = 'idle';
+            sendToUserInRoom(conn.roomId, partnerSock.userId, {
+              type: 'dance:stop',
+              byName: conn.snapshot.username,
+            });
+            broadcastRoom(conn.roomId, { type: 'player:update', player: partnerSock.snapshot });
+          }
+        }
+      }
       broadcastRoom(conn.roomId, { type: 'player:update', player: conn.snapshot });
       return;
     }

@@ -26,7 +26,7 @@ export type GiftType =
 
 export type WrapColor = 'crimson' | 'emerald' | 'gold' | 'midnight' | 'frost' | 'rose';
 
-export type DanceType = 'slow' | 'waltz' | 'romantic' | 'fun' | 'group';
+export type DanceType = 'holding_hands' | 'slow' | 'waltz' | 'romantic' | 'fun' | 'group';
 
 export type EmoteType =
   | 'none'
@@ -526,6 +526,7 @@ export const DANCE_STYLES: Array<{
   label: string;
   description: string;
 }> = [
+  { type: 'holding_hands', label: 'Hold Hands', description: 'Dance face-to-face holding hands together' },
   { type: 'slow', label: 'Slow Dance', description: 'Gentle sway beneath the lantern lights' },
   { type: 'waltz', label: 'Winter Waltz', description: 'Graceful rotating three-step circle' },
   { type: 'romantic', label: 'Romantic Dance', description: 'Close intimate turn in the snow' },

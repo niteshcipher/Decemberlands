@@ -51,6 +51,8 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
   const roomId = useWorldStore((s) => s.roomId);
   const profile = useWorldStore((s) => s.profile);
   const localPos = useWorldStore((s) => s.localPos);
+  const localDance = useWorldStore((s) => s.localDance);
+  const setLocalDance = useWorldStore((s) => s.setLocalDance);
   const lockedCabins = useWorldStore((s) => s.lockedCabins);
   const setCabinLock = useWorldStore((s) => s.setCabinLock);
   const interactTarget = useWorldStore((s) => s.interactTarget);
@@ -282,9 +284,29 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
         ))}
       </div>
 
-      {/* Top-Center Floating Status Pills (stacked cleanly so cabin lock & dance invite never overlap) */}
-      {(activeCabin || pendingInvites.length > 0) && (
+      {/* Top-Center Floating Status Pills (stacked cleanly so cabin lock, dance controls & invites never overlap) */}
+      {(activeCabin || pendingInvites.length > 0 || localDance) && (
         <div className="pointer-events-none fixed top-16 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+          {/* Active Dance Stop Pill */}
+          {localDance && (
+            <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-rose-300/40 bg-slate-950/75 px-3.5 py-1.5 text-xs text-rose-50 shadow-xl backdrop-blur-xl">
+              <span>
+                {localDance === 'holding_hands'
+                  ? 'Holding Hands & Dancing'
+                  : `Dancing (${localDance})`}
+              </span>
+              <button
+                onClick={() => {
+                  setLocalDance(null);
+                  multiplayerClient.setDance(null);
+                }}
+                className="rounded-full bg-rose-500/30 px-2.5 py-0.5 text-[11px] font-medium text-rose-100 transition hover:bg-rose-500/45"
+              >
+                {localDance === 'holding_hands' ? 'Let Go' : 'Stop'}
+              </button>
+            </div>
+          )}
+
           {/* Cabin Door Lock / Unlock Pill (appears automatically after entering any cabin!) */}
           {activeCabin && (
             <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-amber-300/35 bg-slate-950/75 px-3.5 py-1.5 text-xs text-white shadow-xl backdrop-blur-xl">
@@ -329,8 +351,10 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
           {pendingInvites.length > 0 && (
             <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-amber-300/40 bg-slate-950/85 px-4 py-2.5 text-xs text-white shadow-xl backdrop-blur-xl">
               <span>
-                <strong className="text-amber-200">{pendingInvites[0].fromName}</strong> invited you to a{' '}
-                {pendingInvites[0].danceType} dance!
+                <strong className="text-amber-200">{pendingInvites[0].fromName}</strong> invited you to{' '}
+                {pendingInvites[0].danceType === 'holding_hands'
+                  ? 'hold hands & dance!'
+                  : `a ${pendingInvites[0].danceType} dance!`}
               </span>
               <button
                 onClick={() => {

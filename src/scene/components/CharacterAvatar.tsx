@@ -667,7 +667,21 @@ export function CharacterAvatar({
 
     if (movementState === 'dance' || danceType) {
       const d = danceType || 'slow';
-      if (d === 'slow' || d === 'romantic') {
+      if (d === 'holding_hands') {
+        // Arms reach straight forward to clasp partner's hands while gently swaying together!
+        const sway = Math.sin(t * 2.1);
+        bodyRotZ = sway * 0.065;
+        bodyY = Math.abs(Math.sin(t * 2.1)) * 0.032;
+        lArmX = -1.42 + sway * 0.07;
+        rArmX = -1.42 - sway * 0.07;
+        lArmZ = -0.14;
+        rArmZ = 0.14;
+        lHipX = sway * 0.14;
+        rHipX = -sway * 0.14;
+        lKneeX = 0.08;
+        rKneeX = 0.08;
+        headRotY = sway * 0.12;
+      } else if (d === 'slow' || d === 'romantic') {
         const sway = Math.sin(t * 2.2);
         bodyRotZ = sway * 0.08;
         bodyY = Math.abs(Math.sin(t * 2.2)) * 0.04;
@@ -1186,6 +1200,20 @@ export function CharacterAvatar({
             </group>
           )}
         </group>
+
+        {/* ====== SOFT GLOWING HEART SPARKLE WHEN HOLDING HANDS & DANCING ====== */}
+        {danceType === 'holding_hands' && (
+          <group position={[0, 1.18, 0.5]}>
+            <mesh>
+              <octahedronGeometry args={[0.055, 0]} />
+              <meshBasicMaterial color="#ff9ec4" toneMapped={false} />
+            </mesh>
+            <mesh position={[0, 0.12, 0]} scale={0.55}>
+              <octahedronGeometry args={[0.055, 0]} />
+              <meshBasicMaterial color="#ffe2a8" toneMapped={false} />
+            </mesh>
+          </group>
+        )}
 
         {/* ====== LEFT & RIGHT LEGS (Baggy trousers for Male / Thigh-highs & fur bow boots for Female!) ====== */}
         {[-1, 1].map((side) => {

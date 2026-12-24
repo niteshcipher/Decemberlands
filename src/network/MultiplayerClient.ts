@@ -246,7 +246,11 @@ class MultiplayerClient {
       case 'dance:invited': {
         const inv = data.invite as Parameters<typeof store.addDanceInvite>[0];
         store.addDanceInvite(inv);
-        store.pushToast('Dance Invitation', `${inv.fromName} invited you to a ${inv.danceType} dance!`, 'gold');
+        const label =
+          inv.danceType === 'holding_hands'
+            ? 'hold hands & dance!'
+            : `a ${inv.danceType} dance!`;
+        store.pushToast('Dance Invitation', `${inv.fromName} invited you to ${label}`, 'gold');
         break;
       }
 
@@ -255,7 +259,17 @@ class MultiplayerClient {
         if (Array.isArray(data.teleportPosition)) {
           store.teleportTo(data.teleportPosition as [number, number, number], Number(data.rotationY || 0));
         }
-        store.pushToast('Dancing Together', `Synced with ${String(data.partnerName || 'partner')}!`, 'gold');
+        const startText =
+          data.danceType === 'holding_hands'
+            ? `Holding hands & dancing with ${String(data.partnerName || 'partner')}!`
+            : `Synced with ${String(data.partnerName || 'partner')}!`;
+        store.pushToast('Dancing Together', startText, 'gold');
+        break;
+      }
+
+      case 'dance:stop': {
+        store.setLocalDance(null);
+        store.pushToast('Dance Ended', `${String(data.byName || 'Partner')} let go.`, 'info');
         break;
       }
 
