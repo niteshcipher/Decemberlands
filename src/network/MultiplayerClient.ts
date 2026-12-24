@@ -77,7 +77,7 @@ class MultiplayerClient {
       this.ws = ws;
 
       ws.onopen = () => {
-        const savedToken = window.localStorage.getItem(TOKEN_KEY);
+        const savedToken = window.sessionStorage.getItem(TOKEN_KEY);
         const state = useWorldStore.getState();
         ws.send(
           JSON.stringify({
@@ -137,8 +137,9 @@ class MultiplayerClient {
     switch (type) {
       case 'init': {
         this.myPlayerId = String(data.playerId || '');
+        store.setMyPlayerId(this.myPlayerId || null);
         const prof = data.profile as UserProfile;
-        if (prof.token) window.localStorage.setItem(TOKEN_KEY, prof.token);
+        if (prof.token) window.sessionStorage.setItem(TOKEN_KEY, prof.token);
         store.setProfile(prof);
         if (typeof data.roomId === 'string') {
           store.setRoomId(data.roomId);
@@ -419,7 +420,7 @@ class MultiplayerClient {
       store.setProfile({ ...store.profile, username: username.trim().slice(0, 22) });
     }
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      const savedToken = window.localStorage.getItem(TOKEN_KEY);
+      const savedToken = window.sessionStorage.getItem(TOKEN_KEY);
       const st = useWorldStore.getState();
       this.ws.send(
         JSON.stringify({
@@ -448,7 +449,7 @@ class MultiplayerClient {
   }
 
   public async saveProfile(patch: { username?: string; bio?: string; appearance?: Partial<AvatarAppearance> }) {
-    const token = window.localStorage.getItem(TOKEN_KEY) || useWorldStore.getState().profile.token;
+    const token = window.sessionStorage.getItem(TOKEN_KEY) || useWorldStore.getState().profile.token;
     if (!token) return;
     const res = await fetch(`${getApiBase()}/api/profile`, {
       method: 'PUT',

@@ -51,9 +51,11 @@ interface WorldState {
   // Connection & room
   connectionStatus: 'disconnected' | 'connecting' | 'connected' | 'error';
   roomId: string;
+  myPlayerId: string | null;
   profile: UserProfile;
   setConnectionStatus: (s: WorldState['connectionStatus']) => void;
   setRoomId: (roomId: string) => void;
+  setMyPlayerId: (id: string | null) => void;
   setProfile: (p: UserProfile) => void;
   updateAppearance: (patch: Partial<AvatarAppearance>) => void;
 
@@ -182,6 +184,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
 
   connectionStatus: 'disconnected',
   roomId: 'WINTER',
+  myPlayerId: null,
   profile: {
     userId: '',
     username: 'Traveler',
@@ -192,6 +195,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   },
   setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
   setRoomId: (roomId) => set({ roomId: roomId.toUpperCase() }),
+  setMyPlayerId: (myPlayerId) => set({ myPlayerId }),
   setProfile: (profile) => set({ profile }),
   updateAppearance: (patch) =>
     set((s) => ({
