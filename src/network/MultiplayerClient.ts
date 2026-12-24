@@ -172,12 +172,27 @@ class MultiplayerClient {
 
       case 'player:update': {
         const p = data.player as PlayerSnapshot;
-        if (p.id !== this.myPlayerId) store.upsertRemotePlayer(p);
+        if (p.id !== this.myPlayerId) {
+          store.upsertRemotePlayer(p);
+          // Zero-delay client-side safeguard: if my dance partner stopped moving in dance state, stop locally too
+          if (
+            store.localDance &&
+            store.localDancePartnerId === p.userId &&
+            (p.movementState !== 'dance' || !p.danceType)
+          ) {
+            store.setLocalDance(null);
+          }
+        }
         break;
       }
 
       case 'player:leave': {
-        store.removeRemotePlayer(String(data.id || ''));
+        const leavingId = String(data.id || '');
+        const leaving = store.remotePlayers[leavingId];
+        if (leaving && store.localDance && store.localDancePartnerId === leaving.userId) {
+          store.setLocalDance(null);
+        }
+        store.removeRemotePlayer(leavingId);
         break;
       }
 

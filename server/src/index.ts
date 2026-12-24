@@ -59,6 +59,7 @@ interface ClientConn {
   snapshot: PlayerSnapshot;
   lastChatAt: number;
   lastMoveAt: number;
+  danceStartedAt: number;
 }
 
 const clients = new Map<string, ClientConn>();
@@ -75,6 +76,35 @@ function safeSend(ws: WebSocket, raw: string) {
 
 function sendJson(ws: WebSocket, payload: unknown) {
   if (ws.readyState === WebSocket.OPEN) safeSend(ws, JSON.stringify(payload));
+}
+
+function clearDanceAndNotifyPartner(conn: ClientConn) {
+  const prevPartnerId = conn.snapshot.dancePartnerId;
+  conn.snapshot.danceType = null;
+  conn.snapshot.dancePartnerId = null;
+  if (conn.snapshot.movementState === 'dance') {
+    conn.snapshot.movementState = 'idle';
+  }
+  conn.danceStartedAt = 0;
+
+  if (prevPartnerId) {
+    const partnerSock = getRoomClients(conn.roomId).find(
+      (c) => c.userId === prevPartnerId && c.snapshot.dancePartnerId === conn.userId
+    );
+    if (partnerSock) {
+      partnerSock.snapshot.danceType = null;
+      partnerSock.snapshot.dancePartnerId = null;
+      if (partnerSock.snapshot.movementState === 'dance') {
+        partnerSock.snapshot.movementState = 'idle';
+      }
+      partnerSock.danceStartedAt = 0;
+      sendToUserInRoom(conn.roomId, partnerSock.userId, {
+        type: 'dance:stop',
+        byName: conn.snapshot.username,
+      });
+      broadcastRoom(conn.roomId, { type: 'player:update', player: partnerSock.snapshot });
+    }
+  }
 }
 
 function getRoomClients(roomId: string): ClientConn[] {
@@ -301,6 +331,9 @@ wss.on('connection', (ws) => {
     if (!activeConn) return;
     const prev = activeConn;
     activeConn = null;
+    if (prev.snapshot.danceType || prev.snapshot.dancePartnerId) {
+      clearDanceAndNotifyPartner(prev);
+    }
     clients.delete(prev.playerId);
     const set = userSockets.get(prev.userId);
     if (set) {
@@ -389,6 +422,7 @@ wss.on('connection', (ws) => {
         snapshot,
         lastChatAt: 0,
         lastMoveAt: 0,
+        danceStartedAt: 0,
       };
       clients.set(playerId, activeConn);
       if (!userSockets.has(user.id)) userSockets.set(user.id, new Set());
@@ -428,9 +462,12 @@ wss.on('connection', (ws) => {
     // MOVEMENT
     if (type === 'move') {
       const now = Date.now();
-      if (now - conn.lastMoveAt < 35) return;
       const parsed = moveSchema.safeParse(msg);
       if (!parsed.success) return;
+
+      // Never throttle movement state transitions (e.g. dance -> walk) so stops propagate instantly!
+      const stateChanged = parsed.data.movementState !== conn.snapshot.movementState;
+      if (!stateChanged && now - conn.lastMoveAt < 35) return;
 
       let [x, y, z] = parsed.data.position;
       const dist = Math.hypot(x, z);
@@ -439,6 +476,18 @@ wss.on('connection', (ws) => {
         z = (z / dist) * WORLD_RADIUS;
       }
       y = Math.max(-2, Math.min(20, y));
+
+      const isDancing = Boolean(conn.snapshot.danceType || conn.snapshot.dancePartnerId);
+      if (isDancing && parsed.data.movementState !== 'dance') {
+        const elapsedSinceStart = now - conn.danceStartedAt;
+        const movedDist = Math.hypot(x - conn.snapshot.position[0], z - conn.snapshot.position[2]);
+        // Guard against stale in-flight 'idle' packets right after dance:start,
+        // while immediately breaking the dance (and notifying partner!) on real movement.
+        if (elapsedSinceStart < 650 && movedDist < 0.25 && parsed.data.movementState === 'idle') {
+          return;
+        }
+        clearDanceAndNotifyPartner(conn);
+      }
 
       conn.lastMoveAt = now;
       conn.snapshot.position = [x, y, z];
@@ -453,9 +502,11 @@ wss.on('connection', (ws) => {
     if (type === 'emote') {
       const emote = String(msg.emote || 'none') as EmoteType;
       conn.snapshot.emote = emote;
+      if (emote !== 'none' && (conn.snapshot.danceType || conn.snapshot.dancePartnerId)) {
+        clearDanceAndNotifyPartner(conn);
+      }
       if (emote === 'sit') conn.snapshot.movementState = 'sit';
       else if (conn.snapshot.movementState === 'sit') conn.snapshot.movementState = 'idle';
-      if (emote !== 'none') conn.snapshot.danceType = null;
       broadcastRoom(conn.roomId, { type: 'player:update', player: conn.snapshot });
       return;
     }
@@ -575,6 +626,9 @@ wss.on('connection', (ws) => {
       if (accept) {
         const senderSock = getRoomClients(conn.roomId).find((c) => c.userId === invite.fromId);
         if (senderSock) {
+          const now = Date.now();
+          senderSock.danceStartedAt = now;
+          conn.danceStartedAt = now;
           senderSock.snapshot.danceType = invite.danceType;
           senderSock.snapshot.dancePartnerId = conn.userId;
           senderSock.snapshot.movementState = 'dance';
@@ -620,26 +674,12 @@ wss.on('connection', (ws) => {
 
     if (type === 'dance:set') {
       const danceType = msg.danceType ? (String(msg.danceType) as DanceType) : null;
-      const prevPartnerId = conn.snapshot.dancePartnerId;
-      conn.snapshot.danceType = danceType;
-      conn.snapshot.movementState = danceType ? 'dance' : 'idle';
       if (!danceType) {
-        conn.snapshot.dancePartnerId = null;
-        if (prevPartnerId) {
-          const partnerSock = getRoomClients(conn.roomId).find(
-            (c) => c.userId === prevPartnerId && c.snapshot.dancePartnerId === conn.userId
-          );
-          if (partnerSock) {
-            partnerSock.snapshot.danceType = null;
-            partnerSock.snapshot.dancePartnerId = null;
-            partnerSock.snapshot.movementState = 'idle';
-            sendToUserInRoom(conn.roomId, partnerSock.userId, {
-              type: 'dance:stop',
-              byName: conn.snapshot.username,
-            });
-            broadcastRoom(conn.roomId, { type: 'player:update', player: partnerSock.snapshot });
-          }
-        }
+        clearDanceAndNotifyPartner(conn);
+      } else {
+        conn.snapshot.danceType = danceType;
+        conn.snapshot.movementState = 'dance';
+        conn.danceStartedAt = Date.now();
       }
       broadcastRoom(conn.roomId, { type: 'player:update', player: conn.snapshot });
       return;

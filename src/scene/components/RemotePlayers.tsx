@@ -15,7 +15,7 @@ function RemoteAvatar({ player }: { player: PlayerSnapshot }) {
   const setSelectedPlayerId = useWorldStore((s) => s.setSelectedPlayerId);
 
   useFrame((_, delta) => {
-    const damp = Math.min(1, delta * 9.5);
+    const damp = Math.min(1, delta * 14);
     targetPos.current.set(player.position[0], player.position[1], player.position[2]);
     currentPos.current.lerp(targetPos.current, damp);
     let diff = player.rotationY - currentRot.current;

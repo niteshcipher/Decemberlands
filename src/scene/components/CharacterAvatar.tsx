@@ -665,7 +665,7 @@ export function CharacterAvatar({
     let lKneeX = 0;
     let rKneeX = 0;
 
-    if (movementState === 'dance' || danceType) {
+    if (movementState === 'dance') {
       const d = danceType || 'slow';
       if (d === 'holding_hands') {
         // Arms reach straight forward to clasp partner's hands while gently swaying together!
@@ -981,8 +981,8 @@ export function CharacterAvatar({
 
         {/* ====== COZY TURTLENECK / THICK FRINGED SCARF ====== */}
         {(preset === 'crimson_santa' && !isFemale) ||
-        preset === 'nordic_monochrome' ||
-        preset === 'burgundy_reindeer' ? (
+          preset === 'nordic_monochrome' ||
+          preset === 'burgundy_reindeer' ? (
           <group position={[0, 1.3, 0]}>
             <mesh>
               <cylinderGeometry args={[isFemale ? 0.19 : 0.215, isFemale ? 0.205 : 0.23, 0.135, 18]} />
@@ -1202,7 +1202,7 @@ export function CharacterAvatar({
         </group>
 
         {/* ====== SOFT GLOWING HEART SPARKLE WHEN HOLDING HANDS & DANCING ====== */}
-        {danceType === 'holding_hands' && (
+        {movementState === 'dance' && danceType === 'holding_hands' && (
           <group position={[0, 1.18, 0.5]}>
             <mesh>
               <octahedronGeometry args={[0.055, 0]} />

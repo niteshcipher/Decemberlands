@@ -392,16 +392,18 @@ export function PlayerController({
       camera.lookAt(tmpLook.current);
     }
 
-    // Sync lightweight UI state at ~8 Hz
-    if (t - lastUiSync.current > 0.12 || moveState !== lastMovement.current) {
+    const moveStateChanged = moveState !== lastMovement.current;
+
+    // Sync lightweight UI state at ~8 Hz or immediately on state change
+    if (t - lastUiSync.current > 0.12 || moveStateChanged) {
       lastUiSync.current = t;
       lastMovement.current = moveState;
       const zone = getZoneAtPosition(p.x, p.z);
       state.setLocalSpatial([p.x, p.y, p.z], rotY.current, moveState, zone.id, onIce);
     }
 
-    // Broadcast movement to authoritative server at ~12 Hz
-    if (t - lastNetSync.current > 0.085) {
+    // Broadcast movement at ~16 Hz AND immediately on state transitions (zero stop/start dance lag!)
+    if (moveStateChanged || t - lastNetSync.current > 0.06) {
       lastNetSync.current = t;
       onSyncPose([p.x, p.y, p.z], rotY.current, moveState);
     }
