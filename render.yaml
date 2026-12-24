@@ -3,7 +3,7 @@ services:
     name: christmas-together-ws
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    buildCommand: pnpm install --frozen-lockfile
     startCommand: pnpm run server
     healthCheckPath: /api/health
     envVars:
