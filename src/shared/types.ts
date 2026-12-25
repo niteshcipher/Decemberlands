@@ -551,6 +551,12 @@ export const MUSIC_TRACKS: Array<{
     { id: 'midnight-piano', title: 'Snowfall Nocturne', artist: 'Clara Bell', category: 'piano', durationSec: 195, bpm: 72, key: 'Am' },
     { id: 'deck-the-halls', title: 'Deck the Halls (Bright)', artist: 'Village Ensemble', category: 'festive', durationSec: 135, bpm: 118, key: 'F' },
     { id: 'starlight-lullaby', title: 'Starlight Over Pine', artist: 'North Wind Studio', category: 'ambience', durationSec: 210, bpm: 66, key: 'D' },
+    { id: 'last-christmas', title: 'Last Christmas', artist: 'Wham! · Winter Piano Arrangement', category: 'festive', durationSec: 190, bpm: 108, key: 'C' },
+    { id: 'golden-brown', title: 'Golden Brown', artist: 'The Stranglers · Waltz Piano Arrangement', category: 'peaceful', durationSec: 198, bpm: 104, key: 'D' },
+    { id: 'love-story', title: 'Love Story', artist: 'Taylor Swift · Romantic Piano Arrangement', category: 'romantic', durationSec: 210, bpm: 119, key: 'D' },
+    { id: 'dandelions', title: 'Dandelions', artist: 'Ruth B. · Soft Piano Arrangement', category: 'romantic', durationSec: 205, bpm: 117, key: 'F' },
+    { id: 'sweater-weather', title: 'Sweater Weather', artist: 'The Neighbourhood · Cozy Lo-Fi Piano', category: 'peaceful', durationSec: 215, bpm: 124, key: 'Am' },
+    { id: 'city-of-stars', title: 'City of Stars', artist: 'Ryan Gosling · Late-Night Jazz Piano', category: 'piano', durationSec: 185, bpm: 84, key: 'Am' },
   ];
 
 export const TREE_MILESTONE_COUNT = 25;

@@ -2,10 +2,10 @@ import { MUSIC_TRACKS, type WorldSettings } from '@/shared/types';
 
 // Expanded frequencies (Hz) spanning bass, harmony, and lead octaves
 const NOTE_FREQ: Record<string, number> = {
-  C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.0, A2: 110.0, Bb2: 116.54, B2: 123.47,
-  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, A3: 220.0, Bb3: 233.08, B3: 246.94,
-  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Gs4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
-  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880.0,
+  C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, Fs2: 92.5, G2: 98.0, Gs2: 103.83, A2: 110.0, Bb2: 116.54, B2: 123.47,
+  C3: 130.81, Cs3: 138.59, D3: 146.83, Ds3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Gs3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
+  C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Gs4: 415.3, A4: 440.0, Bb4: 466.16, B4: 493.88,
+  C5: 523.25, Cs5: 554.37, D5: 587.33, Ds5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, A5: 880.0,
 };
 
 interface SongStep {
@@ -94,6 +94,72 @@ const TRACK_ARRANGEMENTS: Record<string, SongStep[]> = {
     { lead: 'C5', beats: 2, chord: ['G2', 'B2', 'G3'] }, { lead: 'A4', beats: 2 }, { lead: 'G4', beats: 2 }, { lead: 'Fs4', beats: 4 },
     { lead: 'E4', beats: 2, chord: ['A2', 'E3', 'C4'] }, { lead: 'G4', beats: 2 }, { lead: 'A4', beats: 2 }, { lead: 'B4', beats: 4 },
     { lead: 'A4', beats: 2, chord: ['D2', 'A2', 'Fs3'] }, { lead: 'Fs4', beats: 2 }, { lead: 'D4', beats: 4 },
+  ],
+  // Sparkling 80s holiday I-vi-ii-V piano & sleigh-bell instrumental mood
+  'last-christmas': [
+    { lead: 'E5', beats: 1.5, chord: ['C3', 'E3', 'G3', 'B3'], bell: true }, { lead: 'E5', beats: 0.5 }, { lead: 'D5', beats: 1 }, { lead: 'G4', beats: 1 },
+    { lead: 'C5', beats: 1.5, chord: ['C3', 'E3', 'G3'], bell: true }, { lead: 'D5', beats: 0.5 }, { lead: 'E5', beats: 1 }, { lead: 'C5', beats: 1 },
+    { lead: 'C5', beats: 1.5, chord: ['A2', 'C3', 'E3', 'G3'], bell: true }, { lead: 'B4', beats: 0.5 }, { lead: 'A4', beats: 1 }, { lead: 'E4', beats: 1 },
+    { lead: 'A4', beats: 2, chord: ['A2', 'C3', 'E3'], bell: true }, { lead: 'B4', beats: 1 }, { lead: 'C5', beats: 1 },
+    { lead: 'D5', beats: 1.5, chord: ['D3', 'F3', 'A3', 'C4'], bell: true }, { lead: 'C5', beats: 0.5 }, { lead: 'A4', beats: 1 }, { lead: 'F4', beats: 1 },
+    { lead: 'A4', beats: 2, chord: ['D3', 'F3', 'A3'], bell: true }, { lead: 'G4', beats: 1 }, { lead: 'A4', beats: 1 },
+    { lead: 'B4', beats: 1.5, chord: ['G2', 'B2', 'D3', 'F3'], bell: true }, { lead: 'A4', beats: 0.5 }, { lead: 'G4', beats: 1 }, { lead: 'D4', beats: 1 },
+    { lead: 'G4', beats: 2, chord: ['G2', 'B2', 'D3'], bell: true }, { lead: 'B4', beats: 1 }, { lead: 'D5', beats: 1 },
+  ],
+  // Hypnotic lilting waltz/odd-meter felt-piano & chime mood
+  'golden-brown': [
+    { lead: 'A4', beats: 0.5, chord: ['D3', 'F3', 'A3'] }, { lead: 'Fs4', beats: 0.5 }, { lead: 'D4', beats: 0.5 }, { lead: 'Fs4', beats: 0.5 }, { lead: 'A4', beats: 1 },
+    { lead: 'G4', beats: 0.5, chord: ['G2', 'Bb2', 'D3'] }, { lead: 'D4', beats: 0.5 }, { lead: 'Bb3', beats: 0.5 }, { lead: 'D4', beats: 0.5 }, { lead: 'G4', beats: 1 },
+    { lead: 'A4', beats: 0.5, chord: ['A2', 'Cs3', 'E3'] }, { lead: 'E4', beats: 0.5 }, { lead: 'Cs4', beats: 0.5 }, { lead: 'E4', beats: 0.5 }, { lead: 'A4', beats: 1 },
+    { lead: 'F4', beats: 0.5, chord: ['D3', 'F3', 'A3'] }, { lead: 'E4', beats: 0.5 }, { lead: 'D4', beats: 1 }, { lead: 'A3', beats: 1 }, { lead: 'D4', beats: 1 },
+    { lead: 'Bb4', beats: 0.5, chord: ['Bb2', 'D3', 'F3'] }, { lead: 'G4', beats: 0.5 }, { lead: 'D4', beats: 0.5 }, { lead: 'G4', beats: 0.5 }, { lead: 'Bb4', beats: 1 },
+    { lead: 'A4', beats: 0.5, chord: ['F2', 'A2', 'C3'] }, { lead: 'F4', beats: 0.5 }, { lead: 'C4', beats: 0.5 }, { lead: 'F4', beats: 0.5 }, { lead: 'A4', beats: 1 },
+    { lead: 'G4', beats: 0.5, chord: ['C3', 'E3', 'G3'] }, { lead: 'E4', beats: 0.5 }, { lead: 'C4', beats: 0.5 }, { lead: 'E4', beats: 0.5 }, { lead: 'G4', beats: 1 },
+    { lead: 'E4', beats: 1, chord: ['A2', 'E3', 'A3'] }, { lead: 'Cs4', beats: 1 }, { lead: 'D4', beats: 2, chord: ['D3', 'Fs3', 'A3'] },
+  ],
+  // Uplifting romantic I-V-vi-IV arpeggiated piano arrangement
+  'love-story': [
+    { lead: 'Fs4', beats: 0.5, chord: ['D3', 'Fs3', 'A3'] }, { lead: 'A4', beats: 0.5 }, { lead: 'D5', beats: 1 }, { lead: 'A4', beats: 0.5 }, { lead: 'Fs4', beats: 0.5 }, { lead: 'A4', beats: 1 },
+    { lead: 'E4', beats: 0.5, chord: ['A2', 'Cs3', 'E3'] }, { lead: 'A4', beats: 0.5 }, { lead: 'Cs5', beats: 1 }, { lead: 'A4', beats: 0.5 }, { lead: 'E4', beats: 0.5 }, { lead: 'A4', beats: 1 },
+    { lead: 'D4', beats: 0.5, chord: ['B2', 'D3', 'Fs3'] }, { lead: 'Fs4', beats: 0.5 }, { lead: 'B4', beats: 1 }, { lead: 'A4', beats: 0.5 }, { lead: 'Fs4', beats: 0.5 }, { lead: 'D4', beats: 1 },
+    { lead: 'G4', beats: 0.5, chord: ['G2', 'B2', 'D3'] }, { lead: 'B4', beats: 0.5 }, { lead: 'D5', beats: 1 }, { lead: 'Cs5', beats: 1 }, { lead: 'A4', beats: 1 },
+    { lead: 'Fs5', beats: 1.5, chord: ['D3', 'Fs3', 'A3'] }, { lead: 'E5', beats: 0.5 }, { lead: 'D5', beats: 1 }, { lead: 'A4', beats: 1 },
+    { lead: 'E5', beats: 1.5, chord: ['A2', 'Cs3', 'E3'] }, { lead: 'D5', beats: 0.5 }, { lead: 'Cs5', beats: 1 }, { lead: 'A4', beats: 1 },
+    { lead: 'D5', beats: 1.5, chord: ['B2', 'D3', 'Fs3'] }, { lead: 'Cs5', beats: 0.5 }, { lead: 'B4', beats: 1 }, { lead: 'Fs4', beats: 1 },
+    { lead: 'B4', beats: 1.5, chord: ['G2', 'B2', 'D3'] }, { lead: 'A4', beats: 0.5 }, { lead: 'G4', beats: 1 }, { lead: 'A4', beats: 1 },
+  ],
+  // Soft dreamy F-major romantic ballad felt-piano mood
+  'dandelions': [
+    { lead: 'A4', beats: 1.5, chord: ['F2', 'A2', 'C3', 'E3'] }, { lead: 'G4', beats: 0.5 }, { lead: 'F4', beats: 1 }, { lead: 'C4', beats: 1 },
+    { lead: 'A4', beats: 1, chord: ['F2', 'A2', 'C3'] }, { lead: 'Bb4', beats: 1 }, { lead: 'C5', beats: 2 },
+    { lead: 'G4', beats: 1.5, chord: ['D3', 'F3', 'A3', 'C4'] }, { lead: 'F4', beats: 0.5 }, { lead: 'D4', beats: 1 }, { lead: 'A3', beats: 1 },
+    { lead: 'F4', beats: 2, chord: ['D3', 'F3', 'A3'] }, { lead: 'G4', beats: 2 },
+    { lead: 'Bb4', beats: 1.5, chord: ['Bb2', 'D3', 'F3', 'A3'] }, { lead: 'A4', beats: 0.5 }, { lead: 'F4', beats: 1 }, { lead: 'D4', beats: 1 },
+    { lead: 'D5', beats: 2, chord: ['Bb2', 'D3', 'F3'] }, { lead: 'C5', beats: 1 }, { lead: 'Bb4', beats: 1 },
+    { lead: 'A4', beats: 1.5, chord: ['C3', 'E3', 'G3', 'Bb3'] }, { lead: 'G4', beats: 0.5 }, { lead: 'E4', beats: 1 }, { lead: 'G4', beats: 1 },
+    { lead: 'F4', beats: 4, chord: ['F2', 'A2', 'C3', 'F3'] },
+  ],
+  // Cozy nocturnal Am winter lo-fi groove
+  'sweater-weather': [
+    { lead: 'C5', beats: 1, chord: ['A2', 'C3', 'E3', 'G3'] }, { lead: 'B4', beats: 1 }, { lead: 'A4', beats: 1 }, { lead: 'E4', beats: 1 },
+    { lead: 'G4', beats: 1.5, chord: ['A2', 'C3', 'E3'] }, { lead: 'A4', beats: 0.5 }, { lead: 'C5', beats: 2 },
+    { lead: 'A4', beats: 1, chord: ['F2', 'A2', 'C3', 'E3'] }, { lead: 'G4', beats: 1 }, { lead: 'F4', beats: 1 }, { lead: 'C4', beats: 1 },
+    { lead: 'E4', beats: 1.5, chord: ['F2', 'A2', 'C3'] }, { lead: 'F4', beats: 0.5 }, { lead: 'A4', beats: 2 },
+    { lead: 'G4', beats: 1, chord: ['C3', 'E3', 'G3', 'B3'] }, { lead: 'E4', beats: 1 }, { lead: 'G4', beats: 1 }, { lead: 'C5', beats: 1 },
+    { lead: 'B4', beats: 2, chord: ['C3', 'E3', 'G3'] }, { lead: 'A4', beats: 1 }, { lead: 'G4', beats: 1 },
+    { lead: 'B4', beats: 1, chord: ['G2', 'B2', 'D3', 'F3'] }, { lead: 'A4', beats: 1 }, { lead: 'G4', beats: 1 }, { lead: 'D4', beats: 1 },
+    { lead: 'E4', beats: 2, chord: ['E2', 'G2', 'B2', 'D3'] }, { lead: 'G4', beats: 2 },
+  ],
+  // Intimate late-night spotlight jazz-piano ballad
+  'city-of-stars': [
+    { lead: 'E4', beats: 1.5, chord: ['A2', 'E3', 'G3', 'C4'] }, { lead: 'A4', beats: 0.5 }, { lead: 'C5', beats: 1 }, { lead: 'B4', beats: 1 },
+    { lead: 'A4', beats: 2, chord: ['D3', 'F3', 'A3', 'C4'] }, { lead: 'G4', beats: 1 }, { lead: 'E4', beats: 1 },
+    { lead: 'F4', beats: 1.5, chord: ['G2', 'D3', 'F3', 'B3'] }, { lead: 'G4', beats: 0.5 }, { lead: 'A4', beats: 1 }, { lead: 'G4', beats: 1 },
+    { lead: 'E4', beats: 4, chord: ['C3', 'E3', 'G3', 'B3'] },
+    { lead: 'C5', beats: 1.5, chord: ['F2', 'A2', 'C3', 'E3'] }, { lead: 'B4', beats: 0.5 }, { lead: 'A4', beats: 1 }, { lead: 'G4', beats: 1 },
+    { lead: 'A4', beats: 2, chord: ['D3', 'F3', 'A3', 'C4'] }, { lead: 'F4', beats: 1 }, { lead: 'D4', beats: 1 },
+    { lead: 'E4', beats: 1.5, chord: ['E2', 'Gs2', 'B2', 'D3'] }, { lead: 'Fs4', beats: 0.5 }, { lead: 'Gs4', beats: 1 }, { lead: 'B4', beats: 1 },
+    { lead: 'A4', beats: 4, chord: ['A2', 'E3', 'A3', 'C4'] },
   ],
 };
 
