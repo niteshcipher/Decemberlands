@@ -18,6 +18,7 @@ import {
   Unlock,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import { VILLAGE_ZONES, getCabinAtPosition } from '@/shared/worldConfig';
 import {
@@ -60,6 +61,8 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
   const setCabinLock = useWorldStore((s) => s.setCabinLock);
   const interactTarget = useWorldStore((s) => s.interactTarget);
   const remotePlayers = useWorldStore((s) => s.remotePlayers);
+  const activeEmbed = useWorldStore((s) => s.activeEmbed);
+  const setActiveEmbed = useWorldStore((s) => s.setActiveEmbed);
   const inboxUnread = useWorldStore((s) => s.giftsInbox.filter((g) => g.status === 'delivered').length);
 
   const pendingInvites = useWorldStore((s) => s.pendingDanceInvites);
@@ -411,8 +414,46 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
       {/* Redesigned Modern Game Chat Box (Desktop & Mobile) */}
       <ChatBox />
 
+      {/* Persistent Official Spotify / YouTube Mini-Player (keeps playing while exploring!) */}
+      {activeEmbed && (
+        <div className="pointer-events-auto fixed right-3 bottom-16 z-30 w-[300px] overflow-hidden rounded-2xl border border-emerald-400/35 bg-slate-950/90 shadow-2xl backdrop-blur-xl sm:w-[320px]">
+          <div className="flex items-center justify-between border-b border-white/10 px-3 py-1.5 text-[11px]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Music2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+              <span className="truncate font-medium text-white">{activeEmbed.title}</span>
+              <span className="shrink-0 text-[10px] text-slate-400">· {activeEmbed.provider === 'spotify' ? 'Spotify' : 'YouTube'}</span>
+            </div>
+            <button
+              onClick={() => setActiveEmbed(null)}
+              className="ml-2 rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+              title="Close player"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <iframe
+            key={activeEmbed.embedUrl}
+            src={activeEmbed.embedUrl}
+            width="100%"
+            height={activeEmbed.provider === 'spotify' ? 80 : 180}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            className="block border-0"
+            title={activeEmbed.title}
+          />
+        </div>
+      )}
+
       {/* Toast Stack */}
-      <div className="pointer-events-none fixed right-3 bottom-4 flex flex-col items-end gap-2">
+      <div
+        className={`pointer-events-none fixed right-3 flex flex-col items-end gap-2 transition-all ${
+          activeEmbed
+            ? activeEmbed.provider === 'youtube'
+              ? 'bottom-[252px]'
+              : 'bottom-[156px]'
+            : 'bottom-4'
+        }`}
+      >
         {toasts.map((t) => (
           <div
             key={t.id}

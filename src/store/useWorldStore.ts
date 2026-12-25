@@ -138,6 +138,8 @@ interface WorldState {
   // Music
   music: MusicState;
   setMusic: (patch: Partial<MusicState>) => void;
+  activeEmbed: { provider: 'spotify' | 'youtube'; title: string; subtitle: string; embedUrl: string } | null;
+  setActiveEmbed: (embed: WorldState['activeEmbed']) => void;
 
   // Cabin door locks (cabin index -> lock owner info)
   lockedCabins: Record<number, { lockedBy: string; lockerName: string }>;
@@ -371,6 +373,8 @@ export const useWorldStore = create<WorldState>((set, get) => ({
       next.trackIndex = ((next.trackIndex % MUSIC_TRACKS.length) + MUSIC_TRACKS.length) % MUSIC_TRACKS.length;
       return { music: next };
     }),
+  activeEmbed: null,
+  setActiveEmbed: (activeEmbed) => set({ activeEmbed }),
 
   lockedCabins: {},
   setLockedCabins: (lockedCabins) => set({ lockedCabins }),

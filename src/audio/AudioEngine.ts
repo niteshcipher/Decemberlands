@@ -176,13 +176,16 @@ class ChristmasAudioEngine {
   private bellsGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
 
-  // Real HTML5 audio player for user-uploaded MP3/WAV/OGG files or live radio streams
+  // Real HTML5 audio player + multi-song local MP3/WAV/OGG queue
   private realAudioEl: HTMLAudioElement | null = null;
   private customTrackUrl: string | null = null;
   private customTrackName: string | null = null;
   private useCustomAudio = false;
   private customPlaying = false;
   private customRequestId = 0;
+  private localQueue: Array<{ url: string; name: string }> = [];
+  private localQueueIndex = -1;
+  private localShuffle = false;
 
   private initialized = false;
   private isPlayingMusic = false;
@@ -260,6 +263,11 @@ class ChristmasAudioEngine {
       this.realAudioEl = new Audio();
       this.realAudioEl.loop = true;
       this.realAudioEl.volume = Math.min(1, this.settings.musicVolume);
+      this.realAudioEl.addEventListener('ended', () => {
+        if (this.localQueue.length > 0 && this.localQueueIndex >= 0) {
+          this.nextLocalTrack();
+        }
+      });
 
       this.startAmbientBeds();
       this.initialized = true;
@@ -308,6 +316,7 @@ class ChristmasAudioEngine {
     this.customTrackName = label;
 
     // Cleanly reset previous HTML5 audio source before starting the new one
+    this.realAudioEl.loop = this.localQueue.length <= 1;
     this.realAudioEl.pause();
     this.realAudioEl.currentTime = 0;
     this.realAudioEl.src = url;
@@ -326,6 +335,98 @@ class ChristmasAudioEngine {
       if (reqId === this.customRequestId) this.customPlaying = false;
       return false;
     }
+  }
+
+  public async addLocalFiles(files: FileList | File[]): Promise<number> {
+    this.unlock();
+    const list = Array.from(files).filter((f) => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i.test(f.name));
+    if (list.length === 0) return 0;
+
+    const firstNewIdx = this.localQueue.length;
+    for (const file of list) {
+      const url = URL.createObjectURL(file);
+      const name = file.name.replace(/\.[^.]+$/, '');
+      this.localQueue.push({ url, name });
+    }
+    // Start playing immediately from the first newly added file if nothing in queue is currently playing
+    if (!this.customPlaying || this.localQueueIndex < 0) {
+      await this.playQueueIndex(firstNewIdx);
+    } else if (this.realAudioEl) {
+      this.realAudioEl.loop = this.localQueue.length <= 1;
+    }
+    return list.length;
+  }
+
+  public async playQueueIndex(index: number): Promise<boolean> {
+    if (this.localQueue.length === 0) return false;
+    const clamped = ((index % this.localQueue.length) + this.localQueue.length) % this.localQueue.length;
+    this.localQueueIndex = clamped;
+    const item = this.localQueue[clamped];
+    return this.playCustomUrl(item.url, item.name);
+  }
+
+  public async nextLocalTrack(): Promise<boolean> {
+    if (this.localQueue.length === 0) return false;
+    if (this.localShuffle && this.localQueue.length > 1) {
+      let next = this.localQueueIndex;
+      while (next === this.localQueueIndex) {
+        next = Math.floor(Math.random() * this.localQueue.length);
+      }
+      return this.playQueueIndex(next);
+    }
+    return this.playQueueIndex(this.localQueueIndex + 1);
+  }
+
+  public async prevLocalTrack(): Promise<boolean> {
+    if (this.localQueue.length === 0) return false;
+    if (this.realAudioEl && this.realAudioEl.currentTime > 3) {
+      this.realAudioEl.currentTime = 0;
+      return true;
+    }
+    return this.playQueueIndex(this.localQueueIndex - 1);
+  }
+
+  public toggleLocalShuffle(): boolean {
+    this.localShuffle = !this.localShuffle;
+    return this.localShuffle;
+  }
+
+  public removeQueueItem(index: number) {
+    const item = this.localQueue[index];
+    if (!item) return;
+    try {
+      URL.revokeObjectURL(item.url);
+    } catch {
+      // ignore
+    }
+    const wasActive = index === this.localQueueIndex;
+    this.localQueue.splice(index, 1);
+    if (this.localQueue.length === 0) {
+      this.localQueueIndex = -1;
+      this.stopCustomAudio();
+      return;
+    }
+    if (index < this.localQueueIndex) {
+      this.localQueueIndex--;
+    } else if (wasActive) {
+      this.playQueueIndex(index % this.localQueue.length);
+    }
+    if (this.realAudioEl) {
+      this.realAudioEl.loop = this.localQueue.length <= 1;
+    }
+  }
+
+  public clearLocalQueue() {
+    for (const item of this.localQueue) {
+      try {
+        URL.revokeObjectURL(item.url);
+      } catch {
+        // ignore
+      }
+    }
+    this.localQueue = [];
+    this.localQueueIndex = -1;
+    this.stopCustomAudio();
   }
 
   public stopCustomAudio() {
@@ -349,6 +450,9 @@ class ChristmasAudioEngine {
       url: this.customTrackUrl,
       currentTime: this.realAudioEl?.currentTime || 0,
       duration: Number.isFinite(this.realAudioEl?.duration) ? this.realAudioEl!.duration : 0,
+      queue: this.localQueue.map((q) => q.name),
+      queueIndex: this.localQueueIndex,
+      shuffle: this.localShuffle,
     };
   }
 

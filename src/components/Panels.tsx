@@ -14,7 +14,7 @@ import {
   User,
   Shirt,
   Camera,
-  Play,
+  Play,   
   Pause,
   SkipBack,
   SkipForward,
@@ -27,6 +27,8 @@ import {
   MessageCircle,
   Trash2,
   Heart,
+  Shuffle,
+  ExternalLink,
 } from 'lucide-react';
 import {
   AVATAR_PRESETS,
@@ -833,14 +835,66 @@ function fmtTime(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+const SPOTIFY_FEATURED_TRACKS: Array<{
+  id: string;
+  title: string;
+  artist: string;
+  spotifyId: string;
+}> = [
+  { id: 'last-christmas', title: 'Last Christmas', artist: 'Wham!', spotifyId: '2FRnf9qhLbvw8fu4IBXx78' },
+  { id: 'golden-brown', title: 'Golden Brown', artist: 'The Stranglers', spotifyId: '2AX5E86cn9n2dgioZEjirI' },
+  { id: 'love-story', title: "Love Story (Taylor's Version)", artist: 'Taylor Swift', spotifyId: '3CeCwYWvdfXbZLXFhBrbnZ' },
+  { id: 'dandelions', title: 'Dandelions', artist: 'Ruth B.', spotifyId: '2eAvDnpXP5W0cVtiI0PUxV' },
+  { id: 'sweater-weather', title: 'Sweater Weather', artist: 'The Neighbourhood', spotifyId: '0cQVqPuHQP4KEwc7ZUQmj6' },
+  { id: 'city-of-stars', title: 'City of Stars', artist: 'Ryan Gosling', spotifyId: '1jJ6lY6YKGUmycwG7osqE8' },
+];
+
+function parseMediaEmbedUrl(raw: string): {
+  provider: 'spotify' | 'youtube';
+  title: string;
+  subtitle: string;
+  embedUrl: string;
+} | null {
+  const input = raw.trim();
+  if (!input) return null;
+
+  // Spotify track / album / playlist URL
+  const spMatch = input.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/([A-Za-z0-9]+)/i);
+  if (spMatch) {
+    return {
+      provider: 'spotify',
+      title: `Spotify ${spMatch[1].charAt(0).toUpperCase() + spMatch[1].slice(1)}`,
+      subtitle: 'Official Spotify Embed Player',
+      embedUrl: `https://open.spotify.com/embed/${spMatch[1].toLowerCase()}/${spMatch[2]}?utm_source=generator&theme=0`,
+    };
+  }
+
+  // YouTube / YouTube Music watch, youtu.be, shorts, or embed URL
+  const ytMatch =
+    input.match(/(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/i);
+  if (ytMatch) {
+    return {
+      provider: 'youtube',
+      title: 'YouTube Player',
+      subtitle: 'Official YouTube Embed',
+      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`,
+    };
+  }
+
+  return null;
+}
+
 function MusicPanel({ onClose }: { onClose: () => void }) {
   const music = useWorldStore((s) => s.music);
   const setMusic = useWorldStore((s) => s.setMusic);
+  const activeEmbed = useWorldStore((s) => s.activeEmbed);
+  const setActiveEmbed = useWorldStore((s) => s.setActiveEmbed);
   const settings = useWorldStore((s) => s.settings);
   const updateSettings = useWorldStore((s) => s.updateSettings);
   const pushToast = useWorldStore((s) => s.pushToast);
 
   const [streamUrl, setStreamUrl] = useState('');
+  const [embedInput, setEmbedInput] = useState('');
   const [customInfo, setCustomInfo] = useState(() => audioEngine.getCustomTrackInfo());
 
   useEffect(() => {
@@ -853,6 +907,7 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
   const track = MUSIC_TRACKS[music.trackIndex] || MUSIC_TRACKS[0];
 
   const syncPlay = (nextPlaying: boolean, nextIdx = music.trackIndex) => {
+    setActiveEmbed(null);
     audioEngine.stopCustomAudio();
     audioEngine.unlock();
     setMusic({ isPlaying: nextPlaying, trackIndex: nextIdx });
@@ -861,23 +916,53 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
     setCustomInfo(audioEngine.getCustomTrackInfo());
   };
 
+  const playSpotifyTrack = (t: (typeof SPOTIFY_FEATURED_TRACKS)[number]) => {
+    audioEngine.stopMusicKeepAmbience();
+    setMusic({ isPlaying: false });
+    multiplayerClient.updateMusic({ isPlaying: false });
+    setActiveEmbed({
+      provider: 'spotify',
+      title: t.title,
+      subtitle: `${t.artist} · Spotify`,
+      embedUrl: `https://open.spotify.com/embed/track/${t.spotifyId}?utm_source=generator&theme=0`,
+    });
+    setCustomInfo(audioEngine.getCustomTrackInfo());
+    pushToast('Loaded Official Track', `${t.title} — ${t.artist} (press Play in player)`, 'success');
+  };
+
+  const handleLoadEmbed = () => {
+    const parsed = parseMediaEmbedUrl(embedInput);
+    if (!parsed) {
+      pushToast('Invalid Link', 'Paste a valid Spotify track/playlist or YouTube video URL.', 'error');
+      return;
+    }
+    audioEngine.stopMusicKeepAmbience();
+    setMusic({ isPlaying: false });
+    multiplayerClient.updateMusic({ isPlaying: false });
+    setActiveEmbed(parsed);
+    setEmbedInput('');
+    setCustomInfo(audioEngine.getCustomTrackInfo());
+    pushToast('Loaded Player', parsed.subtitle, 'success');
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const objUrl = URL.createObjectURL(file);
-    const label = file.name.replace(/\.[^.]+$/, '');
-    const ok = await audioEngine.playCustomUrl(objUrl, label);
-    if (ok) {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setActiveEmbed(null);
+    const added = await audioEngine.addLocalFiles(files);
+    e.target.value = '';
+    if (added > 0) {
       setMusic({ isPlaying: true });
-      pushToast('Playing Your Song', label, 'success');
+      pushToast('Added to Queue', `${added} song${added > 1 ? 's' : ''} added to your local player.`, 'success');
     } else {
-      pushToast('Playback Blocked', 'Click Play again to start your audio file.', 'error');
+      pushToast('Unsupported File', 'Select MP3, WAV, OGG, M4A, or FLAC audio files.', 'error');
     }
     setCustomInfo(audioEngine.getCustomTrackInfo());
   };
 
   const handlePlayStream = async (url: string, label: string) => {
     if (!url.trim()) return;
+    setActiveEmbed(null);
     const ok = await audioEngine.playCustomUrl(url.trim(), label);
     if (ok) {
       setMusic({ isPlaying: true });
@@ -921,7 +1006,17 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
           )}
 
           <div className="mt-3 flex items-center justify-center gap-3">
-            <button onClick={() => syncPlay(music.isPlaying, music.trackIndex - 1)} className="rounded-full bg-white/10 p-2 hover:bg-white/20">
+            <button
+              onClick={async () => {
+                if (customInfo.active && customInfo.queue.length > 0) {
+                  await audioEngine.prevLocalTrack();
+                  setCustomInfo(audioEngine.getCustomTrackInfo());
+                } else {
+                  syncPlay(music.isPlaying, music.trackIndex - 1);
+                }
+              }}
+              className="rounded-full bg-white/10 p-2 hover:bg-white/20"
+            >
               <SkipBack className="h-4 w-4" />
             </button>
             <button
@@ -943,8 +1038,28 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
                 <Play className="ml-0.5 h-4 w-4" />
               )}
             </button>
-            <button onClick={() => syncPlay(music.isPlaying, music.trackIndex + 1)} className="rounded-full bg-white/10 p-2 hover:bg-white/20">
+            <button
+              onClick={async () => {
+                if (customInfo.active && customInfo.queue.length > 0) {
+                  await audioEngine.nextLocalTrack();
+                  setCustomInfo(audioEngine.getCustomTrackInfo());
+                } else {
+                  syncPlay(music.isPlaying, music.trackIndex + 1);
+                }
+              }}
+              className="rounded-full bg-white/10 p-2 hover:bg-white/20"
+            >
               <SkipForward className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => {
+                audioEngine.toggleLocalShuffle();
+                setCustomInfo(audioEngine.getCustomTrackInfo());
+              }}
+              className={`rounded-full p-2 transition ${customInfo.shuffle ? 'bg-emerald-500/35 text-emerald-200' : 'bg-white/10 text-slate-300 hover:bg-white/20'}`}
+              title="Shuffle local MP3 queue"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => multiplayerClient.updateMusic({ hostLocked: !music.hostLocked })}
@@ -956,6 +1071,7 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
           </div>
           <button
             onClick={() => {
+              setActiveEmbed(null);
               audioEngine.stopMusicKeepAmbience();
               setMusic({ isPlaying: false });
               multiplayerClient.updateMusic({ isPlaying: false });
@@ -967,13 +1083,114 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        {/* Real Song Upload + Live Christmas Radio Streams */}
+        {/* Official Spotify / YouTube Embed Player (keeps playing in floating mini-player after closing panel!) */}
+        <div className="space-y-2 rounded-xl border border-emerald-400/25 bg-emerald-950/20 p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-emerald-200">Official Original Songs (Spotify / YouTube)</span>
+            {activeEmbed && (
+              <button
+                onClick={() => setActiveEmbed(null)}
+                className="text-[10px] text-slate-300 hover:text-white"
+              >
+                Close Player
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {SPOTIFY_FEATURED_TRACKS.map((t) => {
+              const selected = activeEmbed?.embedUrl.includes(t.spotifyId);
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => playSpotifyTrack(t)}
+                  className={`flex flex-col rounded-lg border px-2.5 py-1.5 text-left transition ${
+                    selected
+                      ? 'border-emerald-300/70 bg-emerald-500/25 text-white'
+                      : 'border-white/10 bg-black/30 text-slate-200 hover:border-emerald-300/45 hover:bg-emerald-500/10'
+                  }`}
+                >
+                  <span className="truncate text-[11px] font-medium">{t.title}</span>
+                  <span className="truncate text-[10px] text-slate-400">{t.artist}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex gap-1.5">
+            <input
+              value={embedInput}
+              onChange={(e) => setEmbedInput(e.target.value)}
+              placeholder="Paste any Spotify track/playlist or YouTube URL..."
+              className="flex-1 rounded-lg border border-white/15 bg-black/40 px-2.5 py-1.5 text-[11px] text-white outline-none placeholder:text-slate-400"
+            />
+            <button
+              onClick={handleLoadEmbed}
+              className="flex items-center gap-1 rounded-lg bg-emerald-500/30 px-3 py-1.5 text-[11px] font-medium text-emerald-100 hover:bg-emerald-500/45"
+            >
+              <ExternalLink className="h-3 w-3" /> Load
+            </button>
+          </div>
+          <div className="text-[10px] text-slate-400">
+            Log in to Spotify in your browser for full tracks (30s previews otherwise), or paste any YouTube URL. The mini-player stays active when you close this panel.
+          </div>
+        </div>
+
+        {/* Multi-Song Local MP3 Queue + Live Christmas Radio Streams */}
         <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
-          <div className="text-[11px] font-medium text-amber-100">Play Real Songs (MP3 / WAV / Radio)</div>
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-medium text-amber-100">My Local MP3 Queue &amp; Radio</span>
+            {customInfo.queue.length > 0 && (
+              <button
+                onClick={() => {
+                  audioEngine.clearLocalQueue();
+                  setMusic({ isPlaying: false });
+                  setCustomInfo(audioEngine.getCustomTrackInfo());
+                }}
+                className="text-[10px] text-rose-300 hover:underline"
+              >
+                Clear Queue
+              </button>
+            )}
+          </div>
           <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-amber-300/40 bg-amber-400/10 py-2 text-[11px] font-medium text-amber-100 hover:bg-amber-400/20">
-            + Choose Local MP3 / WAV / OGG Song
-            <input type="file" accept="audio/*" onChange={handleFileUpload} className="hidden" />
+            + Add Local MP3 / WAV / OGG Songs (Select Multiple)
+            <input type="file" accept="audio/*" multiple onChange={handleFileUpload} className="hidden" />
           </label>
+          {customInfo.queue.length > 0 && (
+            <div className="max-h-36 space-y-1 overflow-y-auto pr-1">
+              {customInfo.queue.map((qName, idx) => (
+                <div
+                  key={`${qName}-${idx}`}
+                  className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-[11px] ${
+                    customInfo.active && idx === customInfo.queueIndex
+                      ? 'bg-amber-400/20 text-amber-100'
+                      : 'bg-black/25 text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  <button
+                    onClick={async () => {
+                      setActiveEmbed(null);
+                      await audioEngine.playQueueIndex(idx);
+                      setMusic({ isPlaying: true });
+                      setCustomInfo(audioEngine.getCustomTrackInfo());
+                    }}
+                    className="flex-1 truncate text-left"
+                  >
+                    {idx + 1}. {qName}
+                  </button>
+                  <button
+                    onClick={() => {
+                      audioEngine.removeQueueItem(idx);
+                      setCustomInfo(audioEngine.getCustomTrackInfo());
+                    }}
+                    className="ml-2 text-slate-400 hover:text-rose-300"
+                    title="Remove song"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-1.5">
             {LIVE_RADIO_PRESETS.map((st) => (
               <button
