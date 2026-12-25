@@ -42,7 +42,7 @@ export function ChristmasWorld({
   onSyncPose,
   onInteract,
 }: {
-  onSyncPose: (pos: [number, number, number], rotY: number, movement: MovementState) => void;
+  onSyncPose: (pos: [number, number, number], rotY: number, movement: MovementState, isLeading?: boolean) => void;
   onInteract: (target: InteractableTarget) => void;
 }) {
   const playerPosRef = useRef(new THREE.Vector3(...VILLAGE_ZONES[0].spawn));

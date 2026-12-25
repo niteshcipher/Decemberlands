@@ -52,7 +52,10 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
   const profile = useWorldStore((s) => s.profile);
   const localPos = useWorldStore((s) => s.localPos);
   const localDance = useWorldStore((s) => s.localDance);
+  const localDancePartnerId = useWorldStore((s) => s.localDancePartnerId);
+  const localDanceLocked = useWorldStore((s) => s.localDanceLocked);
   const setLocalDance = useWorldStore((s) => s.setLocalDance);
+  const setLocalDanceLocked = useWorldStore((s) => s.setLocalDanceLocked);
   const lockedCabins = useWorldStore((s) => s.lockedCabins);
   const setCabinLock = useWorldStore((s) => s.setCabinLock);
   const interactTarget = useWorldStore((s) => s.interactTarget);
@@ -143,11 +146,10 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
                     useWorldStore.getState().updateAppearance(DEFAULT_MALE_APPEARANCE);
                     multiplayerClient.sendAppearance(DEFAULT_MALE_APPEARANCE);
                   }}
-                  className={`px-3 py-2 font-medium transition ${
-                    profile.appearance.bodyType === 'male'
-                      ? 'bg-sky-500/35 text-sky-100'
-                      : 'text-slate-300 hover:bg-white/10'
-                  }`}
+                  className={`px-3 py-2 font-medium transition ${profile.appearance.bodyType === 'male'
+                    ? 'bg-sky-500/35 text-sky-100'
+                    : 'text-slate-300 hover:bg-white/10'
+                    }`}
                 >
                   Male
                 </button>
@@ -156,11 +158,10 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
                     useWorldStore.getState().updateAppearance(DEFAULT_FEMALE_APPEARANCE);
                     multiplayerClient.sendAppearance(DEFAULT_FEMALE_APPEARANCE);
                   }}
-                  className={`px-3 py-2 font-medium transition ${
-                    profile.appearance.bodyType === 'female'
-                      ? 'bg-rose-500/35 text-rose-100'
-                      : 'text-slate-300 hover:bg-white/10'
-                  }`}
+                  className={`px-3 py-2 font-medium transition ${profile.appearance.bodyType === 'female'
+                    ? 'bg-rose-500/35 text-rose-100'
+                    : 'text-slate-300 hover:bg-white/10'
+                    }`}
                 >
                   Female
                 </button>
@@ -227,13 +228,12 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
       <div className="pointer-events-auto fixed top-3 left-3 flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/60 px-3.5 py-1.5 text-xs text-white backdrop-blur-md">
           <span
-            className={`h-2 w-2 rounded-full ${
-              connectionStatus === 'connected'
-                ? 'bg-emerald-400'
-                : connectionStatus === 'connecting'
-                  ? 'animate-pulse bg-amber-400'
-                  : 'bg-rose-400'
-            }`}
+            className={`h-2 w-2 rounded-full ${connectionStatus === 'connected'
+              ? 'bg-emerald-400'
+              : connectionStatus === 'connecting'
+                ? 'animate-pulse bg-amber-400'
+                : 'bg-rose-400'
+              }`}
             title={`Multiplayer: ${connectionStatus}`}
           />
           <span className="font-medium text-amber-100">{zoneName}</span>
@@ -268,11 +268,10 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
             key={item.id}
             onClick={() => setActivePanel(activePanel === item.id ? null : item.id)}
             title={item.label}
-            className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition ${
-              activePanel === item.id
-                ? 'bg-amber-400/30 text-amber-100'
-                : 'text-slate-200 hover:bg-white/10 hover:text-white'
-            }`}
+            className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition ${activePanel === item.id
+              ? 'bg-amber-400/30 text-amber-100'
+              : 'text-slate-200 hover:bg-white/10 hover:text-white'
+              }`}
           >
             {item.icon}
             {item.badge && item.badge > 0 ? (
@@ -287,7 +286,7 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
       {/* Top-Center Floating Status Pills (stacked cleanly so cabin lock, dance controls & invites never overlap) */}
       {(activeCabin || pendingInvites.length > 0 || localDance) && (
         <div className="pointer-events-none fixed top-16 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
-          {/* Active Dance Stop Pill */}
+          {/* Active Dance Lock & Stop Pill */}
           {localDance && (
             <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-rose-300/40 bg-slate-950/75 px-3.5 py-1.5 text-xs text-rose-50 shadow-xl backdrop-blur-xl">
               <span>
@@ -295,6 +294,24 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
                   ? 'Holding Hands & Dancing'
                   : `Dancing (${localDance})`}
               </span>
+              {localDancePartnerId && (
+                <button
+                  onClick={() => {
+                    const next = !localDanceLocked;
+                    setLocalDanceLocked(next);
+                    multiplayerClient.setDanceLock(next);
+                  }}
+                  title="Lock together so moving carries your partner along while dancing"
+                  className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition ${
+                    localDanceLocked
+                      ? 'bg-emerald-500/35 text-emerald-100 ring-1 ring-emerald-300/50 hover:bg-emerald-500/50'
+                      : 'bg-amber-400/25 text-amber-100 hover:bg-amber-400/40'
+                  }`}
+                >
+                  {localDanceLocked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
+                  {localDanceLocked ? 'Locked' : 'Lock'}
+                </button>
+              )}
               <button
                 onClick={() => {
                   setLocalDance(null);
@@ -400,15 +417,14 @@ export function HUD({ onInteract }: { onInteract: (t: InteractableTarget) => voi
           <div
             key={t.id}
             onClick={() => dismissToast(t.id)}
-            className={`pointer-events-auto max-w-xs cursor-pointer rounded-xl border px-3.5 py-2 text-xs shadow-lg backdrop-blur-md ${
-              t.tone === 'gold'
-                ? 'border-amber-300/45 bg-amber-950/80 text-amber-50'
-                : t.tone === 'success'
-                  ? 'border-emerald-400/40 bg-emerald-950/80 text-emerald-50'
-                  : t.tone === 'error'
-                    ? 'border-rose-400/45 bg-rose-950/85 text-rose-50'
-                    : 'border-white/20 bg-slate-950/80 text-slate-100'
-            }`}
+            className={`pointer-events-auto max-w-xs cursor-pointer rounded-xl border px-3.5 py-2 text-xs shadow-lg backdrop-blur-md ${t.tone === 'gold'
+              ? 'border-amber-300/45 bg-amber-950/80 text-amber-50'
+              : t.tone === 'success'
+                ? 'border-emerald-400/40 bg-emerald-950/80 text-emerald-50'
+                : t.tone === 'error'
+                  ? 'border-rose-400/45 bg-rose-950/85 text-rose-50'
+                  : 'border-white/20 bg-slate-950/80 text-slate-100'
+              }`}
           >
             <div className="font-semibold">{t.title}</div>
             {t.message && <div className="mt-0.5 text-[11px] opacity-85">{t.message}</div>}

@@ -66,13 +66,17 @@ interface WorldState {
   localEmote: EmoteType;
   localDance: DanceType | null;
   localDancePartnerId: string | null;
+  localDanceLocked: boolean;
+  danceFollowPose: { position: [number, number, number]; rotationY: number; at: number } | null;
   seatedSeatId: string | null;
   currentZoneId: string;
   onIce: boolean;
   teleportTarget: { position: [number, number, number]; rotationY: number; nonce: number } | null;
   setLocalSpatial: (pos: [number, number, number], rotY: number, movement: MovementState, zoneId: string, onIce: boolean) => void;
   setLocalEmote: (emote: EmoteType) => void;
-  setLocalDance: (dance: DanceType | null, partnerId?: string | null) => void;
+  setLocalDance: (dance: DanceType | null, partnerId?: string | null, locked?: boolean) => void;
+  setLocalDanceLocked: (locked: boolean) => void;
+  setDanceFollowPose: (pose: WorldState['danceFollowPose']) => void;
   setSeatedSeatId: (seatId: string | null) => void;
   teleportTo: (position: [number, number, number], rotationY?: number) => void;
   clearTeleport: () => void;
@@ -211,6 +215,8 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   localEmote: 'none',
   localDance: null,
   localDancePartnerId: null,
+  localDanceLocked: false,
+  danceFollowPose: null,
   seatedSeatId: null,
   currentZoneId: 'plaza',
   onIce: false,
@@ -218,8 +224,15 @@ export const useWorldStore = create<WorldState>((set, get) => ({
   setLocalSpatial: (localPos, localRotY, localMovement, currentZoneId, onIce) =>
     set({ localPos, localRotY, localMovement, currentZoneId, onIce }),
   setLocalEmote: (localEmote) => set({ localEmote }),
-  setLocalDance: (localDance, partnerId = null) =>
-    set({ localDance, localDancePartnerId: partnerId ?? null }),
+  setLocalDance: (localDance, partnerId = null, locked = false) =>
+    set({
+      localDance,
+      localDancePartnerId: localDance ? partnerId ?? null : null,
+      localDanceLocked: localDance ? Boolean(locked) : false,
+      danceFollowPose: null,
+    }),
+  setLocalDanceLocked: (localDanceLocked) => set({ localDanceLocked }),
+  setDanceFollowPose: (danceFollowPose) => set({ danceFollowPose }),
   setSeatedSeatId: (seatedSeatId) => set({ seatedSeatId }),
   teleportTo: (position, rotationY = Math.PI) =>
     set({ teleportTarget: { position, rotationY, nonce: Date.now() } }),

@@ -82,6 +82,7 @@ function clearDanceAndNotifyPartner(conn: ClientConn) {
   const prevPartnerId = conn.snapshot.dancePartnerId;
   conn.snapshot.danceType = null;
   conn.snapshot.dancePartnerId = null;
+  conn.snapshot.danceLocked = false;
   if (conn.snapshot.movementState === 'dance') {
     conn.snapshot.movementState = 'idle';
   }
@@ -94,6 +95,7 @@ function clearDanceAndNotifyPartner(conn: ClientConn) {
     if (partnerSock) {
       partnerSock.snapshot.danceType = null;
       partnerSock.snapshot.dancePartnerId = null;
+      partnerSock.snapshot.danceLocked = false;
       if (partnerSock.snapshot.movementState === 'dance') {
         partnerSock.snapshot.movementState = 'idle';
       }
@@ -318,6 +320,7 @@ const moveSchema = z.object({
   position: z.tuple([z.number(), z.number(), z.number()]),
   rotationY: z.number(),
   movementState: z.enum(['idle', 'walk', 'run', 'jump', 'skate', 'sit', 'dance']),
+  isLeading: z.boolean().optional(),
 });
 
 wss.on('connection', (ws) => {
@@ -478,12 +481,56 @@ wss.on('connection', (ws) => {
       y = Math.max(-2, Math.min(20, y));
 
       const isDancing = Boolean(conn.snapshot.danceType || conn.snapshot.dancePartnerId);
+      const isLockedCouple = Boolean(conn.snapshot.danceLocked && conn.snapshot.dancePartnerId && conn.snapshot.danceType);
+
+      if (isLockedCouple) {
+        // Locked couple dance: keep BOTH dancing AND move the partner smoothly with the mover!
+        conn.lastMoveAt = now;
+        conn.snapshot.position = [x, y, z];
+        conn.snapshot.rotationY = parsed.data.rotationY;
+        conn.snapshot.movementState = 'dance';
+        conn.snapshot.lastUpdated = now;
+        broadcastRoom(conn.roomId, { type: 'player:update', player: conn.snapshot }, conn.playerId);
+
+        if (parsed.data.isLeading) {
+          const partnerSock = getRoomClients(conn.roomId).find(
+            (c) => c.userId === conn.snapshot.dancePartnerId && c.snapshot.dancePartnerId === conn.userId
+          );
+          if (partnerSock) {
+            const spacing = conn.snapshot.danceType === 'holding_hands' ? 0.98 : 1.15;
+            let bx = x + Math.sin(parsed.data.rotationY) * spacing;
+            let bz = z + Math.cos(parsed.data.rotationY) * spacing;
+            const bDist = Math.hypot(bx, bz);
+            if (bDist > WORLD_RADIUS) {
+              bx = (bx / bDist) * WORLD_RADIUS;
+              bz = (bz / bDist) * WORLD_RADIUS;
+            }
+            let partnerRotY = parsed.data.rotationY + Math.PI;
+            while (partnerRotY > Math.PI) partnerRotY -= Math.PI * 2;
+            while (partnerRotY < -Math.PI) partnerRotY += Math.PI * 2;
+
+            partnerSock.lastMoveAt = now;
+            partnerSock.snapshot.position = [bx, y, bz];
+            partnerSock.snapshot.rotationY = partnerRotY;
+            partnerSock.snapshot.movementState = 'dance';
+            partnerSock.snapshot.lastUpdated = now;
+            sendToUserInRoom(conn.roomId, partnerSock.userId, {
+              type: 'dance:follow',
+              position: [bx, y, bz],
+              rotationY: partnerRotY,
+            });
+            broadcastRoom(conn.roomId, { type: 'player:update', player: partnerSock.snapshot }, partnerSock.playerId);
+          }
+        }
+        return;
+      }
+
       if (isDancing && parsed.data.movementState !== 'dance') {
         const elapsedSinceStart = now - conn.danceStartedAt;
         const movedDist = Math.hypot(x - conn.snapshot.position[0], z - conn.snapshot.position[2]);
-        // Guard against stale in-flight 'idle' packets right after dance:start,
-        // while immediately breaking the dance (and notifying partner!) on real movement.
-        if (elapsedSinceStart < 650 && movedDist < 0.25 && parsed.data.movementState === 'idle') {
+        // Guard against ANY stale pre-accept in-flight packet (idle/walk/run/etc.) right after dance:start,
+        // while immediately breaking the dance (and notifying partner!) on real movement afterward.
+        if (elapsedSinceStart < 900 && movedDist < 0.35) {
           return;
         }
         clearDanceAndNotifyPartner(conn);
@@ -629,12 +676,18 @@ wss.on('connection', (ws) => {
           const now = Date.now();
           senderSock.danceStartedAt = now;
           conn.danceStartedAt = now;
+          senderSock.snapshot.emote = 'none';
+          conn.snapshot.emote = 'none';
           senderSock.snapshot.danceType = invite.danceType;
           senderSock.snapshot.dancePartnerId = conn.userId;
+          senderSock.snapshot.danceLocked = false;
           senderSock.snapshot.movementState = 'dance';
+          senderSock.snapshot.lastUpdated = now;
           conn.snapshot.danceType = invite.danceType;
           conn.snapshot.dancePartnerId = senderSock.userId;
+          conn.snapshot.danceLocked = false;
           conn.snapshot.movementState = 'dance';
+          conn.snapshot.lastUpdated = now;
 
           const [sx, sy, sz] = senderSock.snapshot.position;
           const spacing = invite.danceType === 'holding_hands' ? 0.98 : 1.15;
@@ -669,6 +722,32 @@ wss.on('connection', (ws) => {
           byName: conn.snapshot.username,
         });
       }
+      return;
+    }
+
+    if (type === 'dance:lock') {
+      const locked = Boolean(msg.locked);
+      const partnerId = conn.snapshot.dancePartnerId;
+      if (!partnerId || !conn.snapshot.danceType) return;
+      const partnerSock = getRoomClients(conn.roomId).find(
+        (c) => c.userId === partnerId && c.snapshot.dancePartnerId === conn.userId
+      );
+      if (!partnerSock) return;
+
+      conn.snapshot.danceLocked = locked;
+      partnerSock.snapshot.danceLocked = locked;
+      sendToUserInRoom(conn.roomId, conn.userId, {
+        type: 'dance:locked',
+        locked,
+        byName: conn.snapshot.username,
+      });
+      sendToUserInRoom(conn.roomId, partnerSock.userId, {
+        type: 'dance:locked',
+        locked,
+        byName: conn.snapshot.username,
+      });
+      broadcastRoom(conn.roomId, { type: 'player:update', player: conn.snapshot });
+      broadcastRoom(conn.roomId, { type: 'player:update', player: partnerSock.snapshot });
       return;
     }
 

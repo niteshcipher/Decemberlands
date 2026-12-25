@@ -102,6 +102,7 @@ export interface PlayerSnapshot {
   emote: EmoteType;
   danceType: DanceType | null;
   dancePartnerId: string | null;
+  danceLocked?: boolean;
   isOnline: boolean;
   isHost?: boolean;
   lastUpdated: number;
@@ -198,17 +199,17 @@ export interface ZoneDefinition {
 export interface InteractableTarget {
   id: string;
   kind:
-    | 'tree'
-    | 'ornament'
-    | 'seat'
-    | 'cafe_seat'
-    | 'dance_floor'
-    | 'gift_kiosk'
-    | 'photo_booth'
-    | 'wishing_well'
-    | 'workshop'
-    | 'lake_ice'
-    | 'player';
+  | 'tree'
+  | 'ornament'
+  | 'seat'
+  | 'cafe_seat'
+  | 'dance_floor'
+  | 'gift_kiosk'
+  | 'photo_booth'
+  | 'wishing_well'
+  | 'workshop'
+  | 'lake_ice'
+  | 'player';
   label: string;
   sublabel?: string;
   position: [number, number, number];
@@ -269,209 +270,209 @@ export const AVATAR_PRESETS: Array<{
   subtitle: string;
   appearance: AvatarAppearance;
 }> = [
-  {
-    id: 'ref1-m',
-    label: 'Crimson Santa (M)',
-    subtitle: 'Red turtleneck, silver baggy pants & Santa hat',
-    appearance: { ...DEFAULT_MALE_APPEARANCE },
-  },
-  {
-    id: 'ref1-f',
-    label: 'Crimson Ribbon (F)',
-    subtitle: 'Fur capelet, gold brocade skirt & twin pigtails',
-    appearance: { ...DEFAULT_FEMALE_APPEARANCE },
-  },
-  {
-    id: 'ref2-m',
-    label: 'Nordic Mono (M)',
-    subtitle: 'Fair Isle sweater, white scarf & fluffy white hair',
-    appearance: {
-      bodyType: 'male',
-      outfitPreset: 'nordic_monochrome',
-      skinTone: '#f2efed',
-      hairStyle: 'fluffy',
-      hairColor: '#eceef2',
-      topStyle: 'hoodie',
-      topColor: '#1a1d24',
-      scarfColor: '#f2f3f5',
-      pantsColor: '#14161b',
-      bootColor: '#101216',
-      hat: 'antlers_pearl',
-      accessory: 'none',
+    {
+      id: 'ref1-m',
+      label: 'Crimson Santa (M)',
+      subtitle: 'Red turtleneck, silver baggy pants & Santa hat',
+      appearance: { ...DEFAULT_MALE_APPEARANCE },
     },
-  },
-  {
-    id: 'ref2-f',
-    label: 'Snow Pearl (F)',
-    subtitle: 'Long silver hair, lace white skirt & pearl antlers',
-    appearance: {
-      bodyType: 'female',
-      outfitPreset: 'nordic_monochrome',
-      skinTone: '#f5f2f0',
-      hairStyle: 'longcurl',
-      hairColor: '#eff1f5',
-      topStyle: 'coat',
-      topColor: '#f2f3f5',
-      scarfColor: '#16181e',
-      pantsColor: '#f4f4f6',
-      bootColor: '#14161c',
-      hat: 'antlers_pearl',
-      accessory: 'none',
+    {
+      id: 'ref1-f',
+      label: 'Crimson Ribbon (F)',
+      subtitle: 'Fur capelet, gold brocade skirt & twin pigtails',
+      appearance: { ...DEFAULT_FEMALE_APPEARANCE },
     },
-  },
-  {
-    id: 'ref3-m',
-    label: 'Reindeer Knit (M)',
-    subtitle: 'Burgundy graphic sweater, cream scarf & antlers',
-    appearance: {
-      bodyType: 'male',
-      outfitPreset: 'burgundy_reindeer',
-      skinTone: '#f2e8df',
-      hairStyle: 'messy_bangs',
-      hairColor: '#362720',
-      topStyle: 'hoodie',
-      topColor: '#6d0b14',
-      scarfColor: '#eee3d1',
-      pantsColor: '#17191e',
-      bootColor: '#121317',
-      hat: 'antlers_red',
-      accessory: 'none',
+    {
+      id: 'ref2-m',
+      label: 'Nordic Mono (M)',
+      subtitle: 'Fair Isle sweater, white scarf & fluffy white hair',
+      appearance: {
+        bodyType: 'male',
+        outfitPreset: 'nordic_monochrome',
+        skinTone: '#f2efed',
+        hairStyle: 'fluffy',
+        hairColor: '#eceef2',
+        topStyle: 'hoodie',
+        topColor: '#1a1d24',
+        scarfColor: '#f2f3f5',
+        pantsColor: '#14161b',
+        bootColor: '#101216',
+        hat: 'antlers_pearl',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'ref3-f',
-    label: 'Berry Reindeer (F)',
-    subtitle: 'Burgundy knit, cream pleated skirt & brown warmers',
-    appearance: {
-      bodyType: 'female',
-      outfitPreset: 'burgundy_reindeer',
-      skinTone: '#f5ebe2',
-      hairStyle: 'twintails',
-      hairColor: '#1c1718',
-      topStyle: 'coat',
-      topColor: '#6d0b14',
-      scarfColor: '#efe3d1',
-      pantsColor: '#f0e7db',
-      bootColor: '#3b2419',
-      hat: 'antlers_red',
-      accessory: 'none',
+    {
+      id: 'ref2-f',
+      label: 'Snow Pearl (F)',
+      subtitle: 'Long silver hair, lace white skirt & pearl antlers',
+      appearance: {
+        bodyType: 'female',
+        outfitPreset: 'nordic_monochrome',
+        skinTone: '#f5f2f0',
+        hairStyle: 'longcurl',
+        hairColor: '#eff1f5',
+        topStyle: 'coat',
+        topColor: '#f2f3f5',
+        scarfColor: '#16181e',
+        pantsColor: '#f4f4f6',
+        bootColor: '#14161c',
+        hat: 'antlers_pearl',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'frost-f',
-    label: 'Frost Princess Dress',
-    subtitle: 'Ice-blue snowflake gown, silver trim & pearl antlers',
-    appearance: {
-      bodyType: 'female',
-      outfitPreset: 'frost_princess',
-      skinTone: '#f6f2f0',
-      hairStyle: 'longcurl',
-      hairColor: '#edf3fa',
-      topStyle: 'dress',
-      topColor: '#7cbce6',
-      scarfColor: '#f2f7fc',
-      pantsColor: '#f0f5fa',
-      bootColor: '#4c7ea3',
-      hat: 'antlers_pearl',
-      accessory: 'none',
+    {
+      id: 'ref3-m',
+      label: 'Reindeer Knit (M)',
+      subtitle: 'Burgundy graphic sweater, cream scarf & antlers',
+      appearance: {
+        bodyType: 'male',
+        outfitPreset: 'burgundy_reindeer',
+        skinTone: '#f2e8df',
+        hairStyle: 'messy_bangs',
+        hairColor: '#362720',
+        topStyle: 'hoodie',
+        topColor: '#6d0b14',
+        scarfColor: '#eee3d1',
+        pantsColor: '#17191e',
+        bootColor: '#121317',
+        hat: 'antlers_red',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'frost-m',
-    label: 'Ice Prince Coat',
-    subtitle: 'Frost-blue snowflake coat, white scarf & fluffy hair',
-    appearance: {
-      bodyType: 'male',
-      outfitPreset: 'frost_princess',
-      skinTone: '#f4efed',
-      hairStyle: 'fluffy',
-      hairColor: '#e8f0f8',
-      topStyle: 'coat',
-      topColor: '#6aaad6',
-      scarfColor: '#f4f8fc',
-      pantsColor: '#dce6f0',
-      bootColor: '#2c4159',
-      hat: 'earmuffs',
-      accessory: 'none',
+    {
+      id: 'ref3-f',
+      label: 'Berry Reindeer (F)',
+      subtitle: 'Burgundy knit, cream pleated skirt & brown warmers',
+      appearance: {
+        bodyType: 'female',
+        outfitPreset: 'burgundy_reindeer',
+        skinTone: '#f5ebe2',
+        hairStyle: 'twintails',
+        hairColor: '#1c1718',
+        topStyle: 'coat',
+        topColor: '#6d0b14',
+        scarfColor: '#efe3d1',
+        pantsColor: '#f0e7db',
+        bootColor: '#3b2419',
+        hat: 'antlers_red',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'emerald-f',
-    label: 'Emerald Velvet Dress',
-    subtitle: 'Forest velvet gown, gold trim, fur wrap & top bun',
-    appearance: {
-      bodyType: 'female',
-      outfitPreset: 'velvet_emerald',
-      skinTone: '#f5e8dd',
-      hairStyle: 'bun',
-      hairColor: '#4a291a',
-      topStyle: 'dress',
-      topColor: '#195e3a',
-      scarfColor: '#f5efe6',
-      pantsColor: '#f4ede2',
-      bootColor: '#3d2417',
-      hat: 'bow_giant',
-      accessory: 'none',
+    {
+      id: 'frost-f',
+      label: 'Frost Princess Dress',
+      subtitle: 'Ice-blue snowflake gown, silver trim & pearl antlers',
+      appearance: {
+        bodyType: 'female',
+        outfitPreset: 'frost_princess',
+        skinTone: '#f6f2f0',
+        hairStyle: 'longcurl',
+        hairColor: '#edf3fa',
+        topStyle: 'dress',
+        topColor: '#7cbce6',
+        scarfColor: '#f2f7fc',
+        pantsColor: '#f0f5fa',
+        bootColor: '#4c7ea3',
+        hat: 'antlers_pearl',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'emerald-m',
-    label: 'Pine Royalty Jacket',
-    subtitle: 'Emerald gold-trimmed jacket, cream scarf & Santa hat',
-    appearance: {
-      bodyType: 'male',
-      outfitPreset: 'velvet_emerald',
-      skinTone: '#f2e4d8',
-      hairStyle: 'messy_bangs',
-      hairColor: '#3b2418',
-      topStyle: 'jacket',
-      topColor: '#195e3a',
-      scarfColor: '#f2e6d0',
-      pantsColor: '#232833',
-      bootColor: '#3b2416',
-      hat: 'santa',
-      accessory: 'none',
+    {
+      id: 'frost-m',
+      label: 'Ice Prince Coat',
+      subtitle: 'Frost-blue snowflake coat, white scarf & fluffy hair',
+      appearance: {
+        bodyType: 'male',
+        outfitPreset: 'frost_princess',
+        skinTone: '#f4efed',
+        hairStyle: 'fluffy',
+        hairColor: '#e8f0f8',
+        topStyle: 'coat',
+        topColor: '#6aaad6',
+        scarfColor: '#f4f8fc',
+        pantsColor: '#dce6f0',
+        bootColor: '#2c4159',
+        hat: 'earmuffs',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'plaid-f',
-    label: 'Sugarplum Plaid Dress',
-    subtitle: 'Rose tartan dress, fur capelet & wavy blonde curls',
-    appearance: {
-      bodyType: 'female',
-      outfitPreset: 'holiday_plaid',
-      skinTone: '#f6ebe2',
-      hairStyle: 'wavy',
-      hairColor: '#ead4aa',
-      topStyle: 'dress',
-      topColor: '#99344c',
-      scarfColor: '#f5ebe0',
-      pantsColor: '#f4ebe2',
-      bootColor: '#4a2a20',
-      hat: 'bow_giant',
-      accessory: 'none',
+    {
+      id: 'emerald-f',
+      label: 'Emerald Velvet Dress',
+      subtitle: 'Forest velvet gown, gold trim, fur wrap & top bun',
+      appearance: {
+        bodyType: 'female',
+        outfitPreset: 'velvet_emerald',
+        skinTone: '#f5e8dd',
+        hairStyle: 'bun',
+        hairColor: '#4a291a',
+        topStyle: 'dress',
+        topColor: '#195e3a',
+        scarfColor: '#f5efe6',
+        pantsColor: '#f4ede2',
+        bootColor: '#3d2417',
+        hat: 'bow_giant',
+        accessory: 'none',
+      },
     },
-  },
-  {
-    id: 'plaid-m',
-    label: 'Cocoa Tartan Knit',
-    subtitle: 'Rose holiday plaid sweater, cream scarf & antlers',
-    appearance: {
-      bodyType: 'male',
-      outfitPreset: 'holiday_plaid',
-      skinTone: '#f2e3d5',
-      hairStyle: 'short',
-      hairColor: '#753c20',
-      topStyle: 'hoodie',
-      topColor: '#8c2d44',
-      scarfColor: '#f2e6d4',
-      pantsColor: '#30221c',
-      bootColor: '#2b1b14',
-      hat: 'antlers_red',
-      accessory: 'none',
+    {
+      id: 'emerald-m',
+      label: 'Pine Royalty Jacket',
+      subtitle: 'Emerald gold-trimmed jacket, cream scarf & Santa hat',
+      appearance: {
+        bodyType: 'male',
+        outfitPreset: 'velvet_emerald',
+        skinTone: '#f2e4d8',
+        hairStyle: 'messy_bangs',
+        hairColor: '#3b2418',
+        topStyle: 'jacket',
+        topColor: '#195e3a',
+        scarfColor: '#f2e6d0',
+        pantsColor: '#232833',
+        bootColor: '#3b2416',
+        hat: 'santa',
+        accessory: 'none',
+      },
     },
-  },
-];
+    {
+      id: 'plaid-f',
+      label: 'Sugarplum Plaid Dress',
+      subtitle: 'Rose tartan dress, fur capelet & wavy blonde curls',
+      appearance: {
+        bodyType: 'female',
+        outfitPreset: 'holiday_plaid',
+        skinTone: '#f6ebe2',
+        hairStyle: 'wavy',
+        hairColor: '#ead4aa',
+        topStyle: 'dress',
+        topColor: '#99344c',
+        scarfColor: '#f5ebe0',
+        pantsColor: '#f4ebe2',
+        bootColor: '#4a2a20',
+        hat: 'bow_giant',
+        accessory: 'none',
+      },
+    },
+    {
+      id: 'plaid-m',
+      label: 'Cocoa Tartan Knit',
+      subtitle: 'Rose holiday plaid sweater, cream scarf & antlers',
+      appearance: {
+        bodyType: 'male',
+        outfitPreset: 'holiday_plaid',
+        skinTone: '#f2e3d5',
+        hairStyle: 'short',
+        hairColor: '#753c20',
+        topStyle: 'hoodie',
+        topColor: '#8c2d44',
+        scarfColor: '#f2e6d4',
+        pantsColor: '#30221c',
+        bootColor: '#2b1b14',
+        hat: 'antlers_red',
+        accessory: 'none',
+      },
+    },
+  ];
 
 export const ORNAMENT_CATALOG: Array<{
   type: OrnamentType;
@@ -480,21 +481,21 @@ export const ORNAMENT_CATALOG: Array<{
   category: 'ornament' | 'hanging_gift';
   description: string;
 }> = [
-  { type: 'gold_ball', label: 'Golden Bauble', defaultColor: '#e9b949', category: 'ornament', description: 'Spun-gold filigree glass sphere' },
-  { type: 'red_ball', label: 'Crimson Glass Ball', defaultColor: '#c8202c', category: 'ornament', description: 'Ruby heirloom ornament with gold cap' },
-  { type: 'silver_ball', label: 'Frosted Silver', defaultColor: '#d7e2ec', category: 'ornament', description: 'Mirror-sheen winter silver globe' },
-  { type: 'bell', label: 'Brass Sleigh Bell', defaultColor: '#e0ae48', category: 'ornament', description: 'Flared brass bell with crimson bow' },
-  { type: 'snowflake', label: 'Crystal Snowflake', defaultColor: '#b9ecff', category: 'ornament', description: 'Branched glowing ice crystal' },
-  { type: 'candy_cane', label: 'Candy Cane', defaultColor: '#d92828', category: 'ornament', description: 'Glossy peppermint hook & ribbon' },
-  { type: 'ribbon', label: 'Velvet Bow', defaultColor: '#b81d2d', category: 'ornament', description: 'Layered satin Christmas ribbon bow' },
-  { type: 'lights', label: 'Fairy Light Trio', defaultColor: '#ffe099', category: 'ornament', description: 'Glowing warm-white hanging micro LEDs' },
-  { type: 'star', label: 'Radiant Star', defaultColor: '#ffd466', category: 'ornament', description: 'Beveled eight-point starburst' },
-  { type: 'personalized', label: 'Wish Keepsake Orb', defaultColor: '#f0be59', category: 'ornament', description: 'Engraved glowing globe with your wish' },
-  { type: 'hanging_gift', label: 'Hanging Gift Box', defaultColor: '#c61f30', category: 'hanging_gift', description: 'Mini ribbon-wrapped present on a cord' },
-  { type: 'stocking', label: 'Christmas Stocking', defaultColor: '#b81d2a', category: 'hanging_gift', description: 'Plush fur-trimmed stocking with candy' },
-  { type: 'mini_wreath', label: 'Mini Holly Wreath', defaultColor: '#1f6b3e', category: 'hanging_gift', description: 'Evergreen ring with berries & bow' },
-  { type: 'hanging_globe', label: 'Mini Snow Globe', defaultColor: '#9be0ff', category: 'hanging_gift', description: 'Glass orb holding a tiny glowing pine' },
-];
+    { type: 'gold_ball', label: 'Golden Bauble', defaultColor: '#e9b949', category: 'ornament', description: 'Spun-gold filigree glass sphere' },
+    { type: 'red_ball', label: 'Crimson Glass Ball', defaultColor: '#c8202c', category: 'ornament', description: 'Ruby heirloom ornament with gold cap' },
+    { type: 'silver_ball', label: 'Frosted Silver', defaultColor: '#d7e2ec', category: 'ornament', description: 'Mirror-sheen winter silver globe' },
+    { type: 'bell', label: 'Brass Sleigh Bell', defaultColor: '#e0ae48', category: 'ornament', description: 'Flared brass bell with crimson bow' },
+    { type: 'snowflake', label: 'Crystal Snowflake', defaultColor: '#b9ecff', category: 'ornament', description: 'Branched glowing ice crystal' },
+    { type: 'candy_cane', label: 'Candy Cane', defaultColor: '#d92828', category: 'ornament', description: 'Glossy peppermint hook & ribbon' },
+    { type: 'ribbon', label: 'Velvet Bow', defaultColor: '#b81d2d', category: 'ornament', description: 'Layered satin Christmas ribbon bow' },
+    { type: 'lights', label: 'Fairy Light Trio', defaultColor: '#ffe099', category: 'ornament', description: 'Glowing warm-white hanging micro LEDs' },
+    { type: 'star', label: 'Radiant Star', defaultColor: '#ffd466', category: 'ornament', description: 'Beveled eight-point starburst' },
+    { type: 'personalized', label: 'Wish Keepsake Orb', defaultColor: '#f0be59', category: 'ornament', description: 'Engraved glowing globe with your wish' },
+    { type: 'hanging_gift', label: 'Hanging Gift Box', defaultColor: '#c61f30', category: 'hanging_gift', description: 'Mini ribbon-wrapped present on a cord' },
+    { type: 'stocking', label: 'Christmas Stocking', defaultColor: '#b81d2a', category: 'hanging_gift', description: 'Plush fur-trimmed stocking with candy' },
+    { type: 'mini_wreath', label: 'Mini Holly Wreath', defaultColor: '#1f6b3e', category: 'hanging_gift', description: 'Evergreen ring with berries & bow' },
+    { type: 'hanging_globe', label: 'Mini Snow Globe', defaultColor: '#9be0ff', category: 'hanging_gift', description: 'Glass orb holding a tiny glowing pine' },
+  ];
 
 export const GIFT_CATALOG: Array<{
   type: GiftType;
@@ -502,15 +503,15 @@ export const GIFT_CATALOG: Array<{
   description: string;
   accent: string;
 }> = [
-  { type: 'teddy_bear', label: 'Plush Teddy Bear', description: 'Soft knitted winter bear with a red scarf', accent: '#c98a5b' },
-  { type: 'rose', label: 'Velvet Winter Rose', description: 'Single enchanted rose kissed with frost', accent: '#d92b4b' },
-  { type: 'snow_globe', label: 'Village Snow Globe', description: 'Swirling glass globe holding a tiny pine tree', accent: '#9ed8f5' },
-  { type: 'heart', label: 'Crystal Heart', description: 'Warm glowing ruby heart keepsake', accent: '#f0526c' },
-  { type: 'chocolates', label: 'Artisan Chocolates', description: 'Gold-ribboned box of winter truffles', accent: '#8b4e2b' },
-  { type: 'star', label: 'Wishing Star', description: 'Suspended golden starlight lantern', accent: '#ffd36b' },
-  { type: 'mini_tree', label: 'Tabletop Pine', description: 'Miniature glowing evergreen in a pot', accent: '#2f7a4c' },
-  { type: 'custom', label: 'Custom Keepsake', description: 'A ribbon-wrapped box with your custom title', accent: '#e0b15a' },
-];
+    { type: 'teddy_bear', label: 'Plush Teddy Bear', description: 'Soft knitted winter bear with a red scarf', accent: '#c98a5b' },
+    { type: 'rose', label: 'Velvet Winter Rose', description: 'Single enchanted rose kissed with frost', accent: '#d92b4b' },
+    { type: 'snow_globe', label: 'Village Snow Globe', description: 'Swirling glass globe holding a tiny pine tree', accent: '#9ed8f5' },
+    { type: 'heart', label: 'Crystal Heart', description: 'Warm glowing ruby heart keepsake', accent: '#f0526c' },
+    { type: 'chocolates', label: 'Artisan Chocolates', description: 'Gold-ribboned box of winter truffles', accent: '#8b4e2b' },
+    { type: 'star', label: 'Wishing Star', description: 'Suspended golden starlight lantern', accent: '#ffd36b' },
+    { type: 'mini_tree', label: 'Tabletop Pine', description: 'Miniature glowing evergreen in a pot', accent: '#2f7a4c' },
+    { type: 'custom', label: 'Custom Keepsake', description: 'A ribbon-wrapped box with your custom title', accent: '#e0b15a' },
+  ];
 
 export const WRAP_COLORS: Record<WrapColor, { hex: string; ribbon: string; label: string }> = {
   crimson: { hex: '#a31c28', ribbon: '#f0c869', label: 'Crimson & Gold' },
@@ -526,13 +527,13 @@ export const DANCE_STYLES: Array<{
   label: string;
   description: string;
 }> = [
-  { type: 'holding_hands', label: 'Hold Hands', description: 'Dance face-to-face holding hands together' },
-  { type: 'slow', label: 'Slow Dance', description: 'Gentle sway beneath the lantern lights' },
-  { type: 'waltz', label: 'Winter Waltz', description: 'Graceful rotating three-step circle' },
-  { type: 'romantic', label: 'Romantic Dance', description: 'Close intimate turn in the snow' },
-  { type: 'fun', label: 'Fun Festive', description: 'Upbeat bouncy holiday groove' },
-  { type: 'group', label: 'Group Dance', description: 'Synchronized circle dance for everyone' },
-];
+    { type: 'holding_hands', label: 'Hold Hands', description: 'Dance face-to-face holding hands together' },
+    { type: 'slow', label: 'Slow Dance', description: 'Gentle sway beneath the lantern lights' },
+    { type: 'waltz', label: 'Winter Waltz', description: 'Graceful rotating three-step circle' },
+    { type: 'romantic', label: 'Romantic Dance', description: 'Close intimate turn in the snow' },
+    { type: 'fun', label: 'Fun Festive', description: 'Upbeat bouncy holiday groove' },
+    { type: 'group', label: 'Group Dance', description: 'Synchronized circle dance for everyone' },
+  ];
 
 export const MUSIC_TRACKS: Array<{
   id: string;
@@ -543,13 +544,13 @@ export const MUSIC_TRACKS: Array<{
   bpm: number;
   key: 'C' | 'F' | 'G' | 'D' | 'Am';
 }> = [
-  { id: 'we-wish-you', title: 'We Wish You a Merry Christmas', artist: 'Village Choir & Bells', category: 'festive', durationSec: 132, bpm: 132, key: 'G' },
-  { id: 'jingle-bells', title: 'Jingle Bells (Orchestral)', artist: 'Plaza Quartet', category: 'festive', durationSec: 140, bpm: 124, key: 'G' },
-  { id: 'silent-night', title: 'Silent Night (Felt Piano & Pad)', artist: 'Village Ensemble', category: 'peaceful', durationSec: 165, bpm: 78, key: 'C' },
-  { id: 'winter-waltz', title: 'Candlelight Waltz', artist: 'Hearth & Pine', category: 'romantic', durationSec: 180, bpm: 96, key: 'F' },
-  { id: 'midnight-piano', title: 'Snowfall Nocturne', artist: 'Clara Bell', category: 'piano', durationSec: 195, bpm: 72, key: 'Am' },
-  { id: 'deck-the-halls', title: 'Deck the Halls (Bright)', artist: 'Village Ensemble', category: 'festive', durationSec: 135, bpm: 118, key: 'F' },
-  { id: 'starlight-lullaby', title: 'Starlight Over Pine', artist: 'North Wind Studio', category: 'ambience', durationSec: 210, bpm: 66, key: 'D' },
-];
+    { id: 'we-wish-you', title: 'We Wish You a Merry Christmas', artist: 'Village Choir & Bells', category: 'festive', durationSec: 132, bpm: 132, key: 'G' },
+    { id: 'jingle-bells', title: 'Jingle Bells (Orchestral)', artist: 'Plaza Quartet', category: 'festive', durationSec: 140, bpm: 124, key: 'G' },
+    { id: 'silent-night', title: 'Silent Night (Felt Piano & Pad)', artist: 'Village Ensemble', category: 'peaceful', durationSec: 165, bpm: 78, key: 'C' },
+    { id: 'winter-waltz', title: 'Candlelight Waltz', artist: 'Hearth & Pine', category: 'romantic', durationSec: 180, bpm: 96, key: 'F' },
+    { id: 'midnight-piano', title: 'Snowfall Nocturne', artist: 'Clara Bell', category: 'piano', durationSec: 195, bpm: 72, key: 'Am' },
+    { id: 'deck-the-halls', title: 'Deck the Halls (Bright)', artist: 'Village Ensemble', category: 'festive', durationSec: 135, bpm: 118, key: 'F' },
+    { id: 'starlight-lullaby', title: 'Starlight Over Pine', artist: 'North Wind Studio', category: 'ambience', durationSec: 210, bpm: 66, key: 'D' },
+  ];
 
 export const TREE_MILESTONE_COUNT = 25;

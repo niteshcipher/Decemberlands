@@ -62,6 +62,7 @@ class MultiplayerClient {
   private reconnectTimer: number | null = null;
   private intentionalClose = false;
   private myPlayerId: string | null = null;
+  private lastDanceStartAt = 0;
 
   public connect() {
     if (typeof window === 'undefined') return;
@@ -174,9 +175,12 @@ class MultiplayerClient {
         const p = data.player as PlayerSnapshot;
         if (p.id !== this.myPlayerId) {
           store.upsertRemotePlayer(p);
-          // Zero-delay client-side safeguard: if my dance partner stopped moving in dance state, stop locally too
+          // Zero-delay safeguard: if partner stopped dancing (skip inside 1200ms pre-accept grace window or while locked!)
+          const pastGrace = Date.now() - this.lastDanceStartAt > 1200;
           if (
+            pastGrace &&
             store.localDance &&
+            !store.localDanceLocked &&
             store.localDancePartnerId === p.userId &&
             (p.movementState !== 'dance' || !p.danceType)
           ) {
@@ -270,7 +274,10 @@ class MultiplayerClient {
       }
 
       case 'dance:start': {
-        store.setLocalDance(data.danceType as DanceType, String(data.partnerId || ''));
+        this.lastDanceStartAt = Date.now();
+        store.setSeatedSeatId(null);
+        store.setLocalEmote('none');
+        store.setLocalDance(data.danceType as DanceType, String(data.partnerId || ''), false);
         if (Array.isArray(data.teleportPosition)) {
           store.teleportTo(data.teleportPosition as [number, number, number], Number(data.rotationY || 0));
         }
@@ -279,6 +286,30 @@ class MultiplayerClient {
             ? `Holding hands & dancing with ${String(data.partnerName || 'partner')}!`
             : `Synced with ${String(data.partnerName || 'partner')}!`;
         store.pushToast('Dancing Together', startText, 'gold');
+        break;
+      }
+
+      case 'dance:locked': {
+        const locked = Boolean(data.locked);
+        store.setLocalDanceLocked(locked);
+        store.pushToast(
+          locked ? 'Locked Together!' : 'Unlocked',
+          locked
+            ? `${String(data.byName || 'Partner')} locked the dance — move together!`
+            : `${String(data.byName || 'Partner')} unlocked movement.`,
+          locked ? 'gold' : 'info'
+        );
+        break;
+      }
+
+      case 'dance:follow': {
+        if (Array.isArray(data.position)) {
+          store.setDanceFollowPose({
+            position: data.position as [number, number, number],
+            rotationY: Number(data.rotationY || 0),
+            at: Date.now(),
+          });
+        }
         break;
       }
 
@@ -339,8 +370,13 @@ class MultiplayerClient {
   }
 
   // Public multiplayer actions
-  public sendPose(position: [number, number, number], rotationY: number, movementState: MovementState) {
-    this.send({ type: 'move', position, rotationY, movementState });
+  public sendPose(
+    position: [number, number, number],
+    rotationY: number,
+    movementState: MovementState,
+    isLeading?: boolean
+  ) {
+    this.send({ type: 'move', position, rotationY, movementState, ...(isLeading ? { isLeading: true } : {}) });
   }
 
   public sendEmote(emote: EmoteType) {
@@ -394,6 +430,10 @@ class MultiplayerClient {
 
   public setDance(danceType: DanceType | null): boolean {
     return this.send({ type: 'dance:set', danceType });
+  }
+
+  public setDanceLock(locked: boolean): boolean {
+    return this.send({ type: 'dance:lock', locked });
   }
 
   public sendFriendRequest(targetUserId: string): boolean {

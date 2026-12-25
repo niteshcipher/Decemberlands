@@ -37,8 +37,8 @@ export default function HomePage() {
   }, []);
 
   const handleSyncPose = useCallback(
-    (pos: [number, number, number], rotY: number, movement: MovementState) => {
-      multiplayerClient.sendPose(pos, rotY, movement);
+    (pos: [number, number, number], rotY: number, movement: MovementState, isLeading?: boolean) => {
+      multiplayerClient.sendPose(pos, rotY, movement, isLeading);
     },
     []
   );

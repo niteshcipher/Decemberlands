@@ -54,7 +54,7 @@ export function PlayerController({
 }: {
   playerPosRef: React.MutableRefObject<THREE.Vector3>;
   playerVelRef: React.MutableRefObject<THREE.Vector3>;
-  onSyncPose: (pos: [number, number, number], rotY: number, movement: MovementState) => void;
+  onSyncPose: (pos: [number, number, number], rotY: number, movement: MovementState, isLeading?: boolean) => void;
   onInteract: (target: InteractableTarget) => void;
 }) {
   const { camera, gl } = useThree();
@@ -212,8 +212,9 @@ export function PlayerController({
     const p = playerPosRef.current;
     const onIce = isOnFrozenLake(p.x, p.z);
 
-    if (hasInput && (state.localDance || state.seatedSeatId || state.localEmote === 'sit')) {
-      if (state.localDance) {
+    const isLockedDanceMove = Boolean(state.localDance && state.localDanceLocked);
+    if (hasInput && ((state.localDance && !isLockedDanceMove) || state.seatedSeatId || state.localEmote === 'sit')) {
+      if (state.localDance && !isLockedDanceMove) {
         state.setLocalDance(null);
         multiplayerClient.setDance(null);
       }
@@ -237,6 +238,19 @@ export function PlayerController({
     if (lockedSeat) {
       p.set(lockedSeat.position[0], lockedSeat.position[1], lockedSeat.position[2]);
       rotY.current = lockedSeat.facingY;
+      vel.current.set(0, 0, 0);
+      verticalVel.current = 0;
+      grounded.current = true;
+    } else if (isLockedDanceMove && !hasInput && state.danceFollowPose && Date.now() - state.danceFollowPose.at < 450) {
+      // Smoothly glide right along with your locked dance partner (without snapping camera yaw!)
+      const [fx, fy, fz] = state.danceFollowPose.position;
+      p.x = THREE.MathUtils.lerp(p.x, fx, Math.min(1, dt * 16));
+      p.y = THREE.MathUtils.lerp(p.y, Math.max(fy, getSurfaceHeight(fx, fz)), Math.min(1, dt * 16));
+      p.z = THREE.MathUtils.lerp(p.z, fz, Math.min(1, dt * 16));
+      let rDiff = state.danceFollowPose.rotationY - rotY.current;
+      while (rDiff > Math.PI) rDiff -= Math.PI * 2;
+      while (rDiff < -Math.PI) rDiff += Math.PI * 2;
+      rotY.current += rDiff * Math.min(1, dt * 16);
       vel.current.set(0, 0, 0);
       verticalVel.current = 0;
       grounded.current = true;
@@ -403,9 +417,10 @@ export function PlayerController({
     }
 
     // Broadcast movement at ~16 Hz AND immediately on state transitions (zero stop/start dance lag!)
+    const isLeadingLocked = Boolean(isLockedDanceMove && hasInput);
     if (moveStateChanged || t - lastNetSync.current > 0.06) {
       lastNetSync.current = t;
-      onSyncPose([p.x, p.y, p.z], rotY.current, moveState);
+      onSyncPose([p.x, p.y, p.z], rotY.current, moveState, isLeadingLocked);
     }
 
     // Check nearby contextual interactions at ~5 Hz (seats get top priority when close!)
@@ -543,7 +558,7 @@ export function PlayerController({
         appearance={profile.appearance}
         username={profile.username}
         showNameplate={entered}
-        movementState={localMovement}
+        movementState={localDance ? 'dance' : localMovement}
         emote={localEmote}
         danceType={localDance}
         isLocal

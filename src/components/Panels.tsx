@@ -76,9 +76,8 @@ function PanelShell({
   return (
     <div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center p-4 sm:items-start sm:justify-end sm:pt-16">
       <div
-        className={`flex max-h-[82vh] w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/78 text-slate-100 shadow-2xl backdrop-blur-xl ${
-          wide ? 'sm:w-[440px]' : 'sm:w-[370px]'
-        }`}
+        className={`flex max-h-[82vh] w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-950/78 text-slate-100 shadow-2xl backdrop-blur-xl ${wide ? 'sm:w-[440px]' : 'sm:w-[370px]'
+          }`}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <div className="flex items-center gap-2 text-sm font-semibold tracking-wide text-amber-100">
@@ -207,9 +206,8 @@ function DecoratePanel({ onClose }: { onClose: () => void }) {
             setType('hanging_gift');
             setColor('#c61f30');
           }}
-          className={`rounded-lg py-1.5 font-medium transition ${
-            category === 'hanging_gift' ? 'bg-rose-500/30 text-rose-100' : 'text-slate-300 hover:text-white'
-          }`}
+          className={`rounded-lg py-1.5 font-medium transition ${category === 'hanging_gift' ? 'bg-rose-500/30 text-rose-100' : 'text-slate-300 hover:text-white'
+            }`}
         >
           Hanging Gifts (4)
         </button>
@@ -219,9 +217,8 @@ function DecoratePanel({ onClose }: { onClose: () => void }) {
             setType('gold_ball');
             setColor('#e9b949');
           }}
-          className={`rounded-lg py-1.5 font-medium transition ${
-            category === 'ornament' ? 'bg-amber-400/25 text-amber-100' : 'text-slate-300 hover:text-white'
-          }`}
+          className={`rounded-lg py-1.5 font-medium transition ${category === 'ornament' ? 'bg-amber-400/25 text-amber-100' : 'text-slate-300 hover:text-white'
+            }`}
         >
           Ornaments (10)
         </button>
@@ -239,11 +236,10 @@ function DecoratePanel({ onClose }: { onClose: () => void }) {
               setType(item.type);
               setColor(item.defaultColor);
             }}
-            className={`rounded-xl border px-2.5 py-2 text-left text-xs transition ${
-              type === item.type
-                ? 'border-amber-300/70 bg-amber-400/20 text-white'
-                : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
-            }`}
+            className={`rounded-xl border px-2.5 py-2 text-left text-xs transition ${type === item.type
+              ? 'border-amber-300/70 bg-amber-400/20 text-white'
+              : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+              }`}
           >
             <div className="font-medium">{item.label}</div>
             <div className="mt-0.5 line-clamp-1 text-[10px] text-slate-400">{item.description}</div>
@@ -451,9 +447,8 @@ function GiftsPanel({ onClose }: { onClose: () => void }) {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`rounded-lg py-1.5 font-medium capitalize transition ${
-              tab === t ? 'bg-amber-400/25 text-amber-100' : 'text-slate-400 hover:text-white'
-            }`}
+            className={`rounded-lg py-1.5 font-medium capitalize transition ${tab === t ? 'bg-amber-400/25 text-amber-100' : 'text-slate-400 hover:text-white'
+              }`}
           >
             {t} {t === 'inbox' && inbox.length > 0 ? `(${inbox.length})` : ''}
           </button>
@@ -469,11 +464,10 @@ function GiftsPanel({ onClose }: { onClose: () => void }) {
               <button
                 key={g.type}
                 onClick={() => setGiftType(g.type)}
-                className={`rounded-lg border px-2 py-1.5 text-left text-[11px] transition ${
-                  giftType === g.type
-                    ? 'border-amber-300/60 bg-amber-400/20 text-white'
-                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
-                }`}
+                className={`rounded-lg border px-2 py-1.5 text-left text-[11px] transition ${giftType === g.type
+                  ? 'border-amber-300/60 bg-amber-400/20 text-white'
+                  : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                  }`}
               >
                 {g.label}
               </button>
@@ -498,9 +492,8 @@ function GiftsPanel({ onClose }: { onClose: () => void }) {
                 <button
                   key={wc}
                   onClick={() => setWrapColor(wc)}
-                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] ${
-                    wrapColor === wc ? 'border-amber-300 bg-white/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'
-                  }`}
+                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] ${wrapColor === wc ? 'border-amber-300 bg-white/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'
+                    }`}
                 >
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: WRAP_COLORS[wc].hex }} />
                   {WRAP_COLORS[wc].label.split(' ')[0]}
@@ -526,9 +519,8 @@ function GiftsPanel({ onClose }: { onClose: () => void }) {
                   <button
                     key={u.userId}
                     onClick={() => setReceiver(u)}
-                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs ${
-                      receiver?.userId === u.userId ? 'bg-amber-400/25 text-amber-100' : 'bg-white/5 text-slate-200 hover:bg-white/10'
-                    }`}
+                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs ${receiver?.userId === u.userId ? 'bg-amber-400/25 text-amber-100' : 'bg-white/5 text-slate-200 hover:bg-white/10'
+                      }`}
                   >
                     <span>{u.username}</span>
                     <span className={`text-[10px] ${u.online ? 'text-emerald-300' : 'text-slate-400'}`}>
@@ -641,11 +633,10 @@ function CustomizePanel({ onClose }: { onClose: () => void }) {
                 <button
                   key={pr.id}
                   onClick={() => patch({ ...pr.appearance })}
-                  className={`rounded-xl border px-2.5 py-2 text-left transition ${
-                    active
-                      ? 'border-amber-300/80 bg-amber-400/20 text-white'
-                      : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
-                  }`}
+                  className={`rounded-xl border px-2.5 py-2 text-left transition ${active
+                    ? 'border-amber-300/80 bg-amber-400/20 text-white'
+                    : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+                    }`}
                 >
                   <div className="text-[11px] font-semibold">{pr.label}</div>
                   <div className="mt-0.5 line-clamp-1 text-[9px] text-slate-400">{pr.subtitle}</div>
@@ -659,21 +650,19 @@ function CustomizePanel({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-2 gap-1.5">
           <button
             onClick={() => patch({ ...DEFAULT_MALE_APPEARANCE })}
-            className={`rounded-xl border py-2 font-semibold transition ${
-              appearance.bodyType === 'male'
-                ? 'border-sky-300/70 bg-sky-500/25 text-sky-100'
-                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
-            }`}
+            className={`rounded-xl border py-2 font-semibold transition ${appearance.bodyType === 'male'
+              ? 'border-sky-300/70 bg-sky-500/25 text-sky-100'
+              : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+              }`}
           >
             Male Avatar
           </button>
           <button
             onClick={() => patch({ ...DEFAULT_FEMALE_APPEARANCE })}
-            className={`rounded-xl border py-2 font-semibold transition ${
-              appearance.bodyType === 'female'
-                ? 'border-rose-300/70 bg-rose-500/25 text-rose-100'
-                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
-            }`}
+            className={`rounded-xl border py-2 font-semibold transition ${appearance.bodyType === 'female'
+              ? 'border-rose-300/70 bg-rose-500/25 text-rose-100'
+              : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+              }`}
           >
             Female Avatar
           </button>
@@ -1019,9 +1008,8 @@ function MusicPanel({ onClose }: { onClose: () => void }) {
             <button
               key={t.id}
               onClick={() => syncPlay(true, i)}
-              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition ${
-                !customInfo.active && i === music.trackIndex ? 'bg-amber-400/20 text-amber-100' : 'bg-white/5 text-slate-300 hover:bg-white/10'
-              }`}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left transition ${!customInfo.active && i === music.trackIndex ? 'bg-amber-400/20 text-amber-100' : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                }`}
             >
               <div>
                 <div className="font-medium">{t.title}</div>
@@ -1096,9 +1084,8 @@ function EmotesPanel({ onClose }: { onClose: () => void }) {
                   setLocalEmote(next);
                   multiplayerClient.sendEmote(next);
                 }}
-                className={`rounded-xl border py-2 font-medium transition ${
-                  localEmote === e.id ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
-                }`}
+                className={`rounded-xl border py-2 font-medium transition ${localEmote === e.id ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+                  }`}
               >
                 {e.label}
               </button>
@@ -1137,9 +1124,8 @@ function EmotesPanel({ onClose }: { onClose: () => void }) {
                     }
                   }
                 }}
-                className={`w-full rounded-xl border px-3 py-2 text-left transition ${
-                  localDance === d.type ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
-                }`}
+                className={`w-full rounded-xl border px-3 py-2 text-left transition ${localDance === d.type ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/10 bg-white/5 text-slate-200 hover:bg-white/10'
+                  }`}
               >
                 <div className="font-medium">{d.label}</div>
                 <div className="text-[10px] text-slate-400">{d.description}</div>
@@ -1609,9 +1595,8 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
               <button
                 key={d}
                 onClick={() => update({ snowDensity: d })}
-                className={`rounded-lg border py-1 text-[10px] capitalize ${
-                  settings.snowDensity === d ? 'border-amber-300 bg-amber-400/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
+                className={`rounded-lg border py-1 text-[10px] capitalize ${settings.snowDensity === d ? 'border-amber-300 bg-amber-400/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'
+                  }`}
               >
                 {d}
               </button>
@@ -1626,9 +1611,8 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
               <button
                 key={q}
                 onClick={() => update({ graphicsQuality: q })}
-                className={`rounded-lg border py-1.5 capitalize ${
-                  settings.graphicsQuality === q ? 'border-amber-300 bg-amber-400/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
+                className={`rounded-lg border py-1.5 capitalize ${settings.graphicsQuality === q ? 'border-amber-300 bg-amber-400/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'
+                  }`}
               >
                 {q}
               </button>
@@ -1643,9 +1627,8 @@ function SettingsPanel({ onClose }: { onClose: () => void }) {
               <button
                 key={m}
                 onClick={() => update({ mobileControls: m })}
-                className={`rounded-lg border py-1.5 capitalize ${
-                  settings.mobileControls === m ? 'border-amber-300 bg-amber-400/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
+                className={`rounded-lg border py-1.5 capitalize ${settings.mobileControls === m ? 'border-amber-300 bg-amber-400/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'
+                  }`}
               >
                 {m}
               </button>
